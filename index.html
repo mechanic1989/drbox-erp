@@ -1947,7 +1947,7 @@ if(fbReady){
   <span class="app-logo" style="font-size:20px">📦</span>
   <div style="flex:0 1 auto;min-width:0">
     <div class="app-title" style="font-size:13px;font-weight:700;white-space:nowrap">박스 단가 계산기</div>
-    <div class="app-sub" style="font-size:10px;opacity:0.8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">원단가·치수·기기판단·밴딩수·적재패턴·차량적재 <span style="background:#E53935;padding:1px 5px;border-radius:4px;font-weight:700">v2.6.8</span></div>
+    <div class="app-sub" style="font-size:10px;opacity:0.8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">원단가·치수·기기판단·밴딩수·적재패턴·차량적재 <span style="background:#E53935;padding:1px 5px;border-radius:4px;font-weight:700">v2.6.11</span></div>
   </div>
   <!-- 통합 검색 -->
   <div id="gs_wrap" class="gs-wrap">
@@ -2745,6 +2745,7 @@ if(fbReady){
     <div style="font-size:14px;font-weight:700;color:#1B5E20">📊 매출거래원장</div>
     <div style="display:flex;gap:6px;flex-wrap:wrap">
       <button onclick="openSalesXfer()" title="납품한 거래처의 수주·출고는 그대로 두고, 매출(세금계산서·미수금)만 다른 거래처로 넘깁니다" style="padding:7px 12px;background:#fff;color:#1565C0;border:1px solid #90CAF9;border-radius:6px;font-size:12px;font-weight:700;cursor:pointer">🔀 매출 이관</button>
+      <button id="frb_btn" onclick="openFreightBill()" title="출고 때 적은 운반비(낸 용차비)를 그대로 거래처에 청구 — 한 달치를 모아서 한 번에" style="padding:7px 12px;background:#fff;color:#E65100;border:1px solid #FFCC80;border-radius:6px;font-size:12px;font-weight:700;cursor:pointer">🚛 운반비 청구</button>
       <button onclick="openSalesAdjust()" title="반품 차감·운반비 청구·단가 조정·에누리처럼 출고가 아닌 매출 증감을 넣습니다 (반품/불량 탭)" style="padding:7px 12px;background:#fff;color:#E65100;border:1px solid #FFCC80;border-radius:6px;font-size:12px;font-weight:700;cursor:pointer">± 매출 가감 입력</button>
       <button onclick="exportLedgerExcel()" style="padding:7px 14px;background:#2E7D32;color:#fff;border:none;border-radius:6px;font-size:12px;font-weight:700;cursor:pointer">📥 엑셀 다운로드</button>
     </div>
@@ -3605,7 +3606,7 @@ if(fbReady){
         <input type="text" id="m_sub_spec" placeholder="예: 15.5mm × 2,500m" style="width:100%;padding:7px;border:1px solid #D0D8E4;border-radius:6px;font-size:12px"></div>
       <!-- 칼라박스 (v2.6.8) -->
       <div style="display:none"><label style="font-size:10px;color:#666;font-weight:600;display:block;margin-bottom:3px">형태</label>
-        <select id="m_shape" style="width:100%;padding:7px;border:1px solid #D0D8E4;border-radius:6px;font-size:12px;background:#fff"></select></div>
+        <select id="m_shape" onchange="_mShapeChanged()" style="width:100%;padding:7px;border:1px solid #D0D8E4;border-radius:6px;font-size:12px;background:#fff"></select></div>
       <div style="display:none"><label style="font-size:10px;color:#666;font-weight:600;display:block;margin-bottom:3px">1매에 몇 개 <span style="font-weight:400;color:#999">· 원지 한 장에 앉히는 개수</span></label>
         <input type="number" id="m_up" min="0" step="1" inputmode="numeric" placeholder="예: 4" style="width:100%;padding:7px;border:1px solid #D0D8E4;border-radius:6px;font-size:12px"></div>
       <div id="m_cb_hd" style="display:none;grid-column:1/-1;border-top:2px solid #EFEBE9;padding-top:10px;margin-top:4px"><span style="font-size:11px;color:#4E342E;font-weight:700;letter-spacing:1px">▪ 공정</span><span style="font-size:10px;color:#666;margin-left:6px">체크한 공정만 칸이 나옵니다</span></div>
@@ -3616,6 +3617,9 @@ if(fbReady){
         </select></div>
       <div><label style="font-size:10px;color:#666;font-weight:600;display:block;margin-bottom:3px">원지구성</label>
         <input type="text" id="m_paper" placeholder="예: SK/CK/K" oninput="this.value=this.value.toUpperCase()" style="width:100%;padding:7px;border:1px solid #D0D8E4;border-radius:6px;font-size:12px;text-transform:uppercase"></div>
+      <div><label style="font-size:10px;color:#666;font-weight:600;display:block;margin-bottom:3px">납품처 <span style="font-weight:400;color:#999">· 비우면 거래처 기본 주소</span></label>
+        <input type="text" id="m_dest" list="m_dest_list" placeholder="납품처 (거래처등록의 납품처에서 고르거나 직접 입력)" onfocus="_mDestList()" oninput="_mDestHint()" style="width:100%;padding:7px;border:1px solid #D0D8E4;border-radius:6px;font-size:12px"><datalist id="m_dest_list"></datalist>
+        <div id="m_dest_info" style="font-size:10px;color:#00695C;margin-top:2px"></div></div>
       <!-- 치수 -->
       <div style="grid-column:1/-1;border-top:1px solid #EEE;padding-top:10px;display:grid;grid-template-columns:repeat(3,1fr);gap:8px">
         <div><label style="font-size:10px;color:#4E342E;font-weight:700;display:block;margin-bottom:3px">장(mm)</label>
@@ -5827,7 +5831,7 @@ var REC_FIELD_KO_BY={
   dests:{name:'납품처명',client:'거래처'}
 };
 var REC_FIELD_KO={
-  kind:'구분',shape:'형태',up:'1매 개수',cb:'공정 사양',subKind:'종류',subSpec:'규격',
+  kind:'구분',shape:'형태',dest:'납품처',up:'1매 개수',cb:'공정 사양',subKind:'종류',subSpec:'규격',
   billTo:'매출 이관(받는 거래처)',
   issuedDate:'발주일',issuedQty:'발주수량',lastOutDate:'최근출고일',outNo:'출고번호',overQty:'초과입고',
   closedRemain:'잔량 마감',stockShip:'재고에서 출고',stockOnly:'재고용 발주',restockQty:'재고 복귀 수량',salesAdj:'매출 가감',
@@ -6679,8 +6683,8 @@ function _ppResetDefaults(){
 // 마스터 제품의 추정 제조원가 (단가계산기와 동일 공식): tbl = {code:{w,p}}
 function estimateMasterCost(m, tbl){
   tbl=tbl||getPaperTable(today());
-  var J=+m.jang||0,P=+m.pok||0,G=+m.go||0; if(!J||!P||!G) return {error:'치수 없음'};
-  var d=calcDims(J,P,G); if(!d||!d.절수) return {error:'절수 계산 불가'};
+  var J=+m.jang||0,P=+m.pok||0,G=+m.go||0,_sh=corrShape(m.shape); if(!J||!P||(!G&&_sh!=='PAD')) return {error:'치수 없음'};
+  var d=calcDims(J,P,G,_sh); if(!d||!d.절수) return {error:'절수 계산 불가'};
   var area=(d.전장*d.jeonp/d.절수)/1000000;
   var fl=String(m.flute||'A골').trim().replace(/\s*골$/,'')+'골'; var f=FLUTE[fl]; if(!f) return {error:'골 형태 확인'};
   var isD=!!f.r2;
@@ -7748,8 +7752,32 @@ function calcBestPattern(J,P,G){
   });
   return bestPat?bestPat.cnt+'방('+bestPat.cnt+'개)':'';
 }
-function calcDims(J,P,G){
+// 골판지 제품의 형태 (v2.6.10) — 제품마스터의 형태 칸. 빈 값 = A-1형(일반). 계산식이 따로 있는 것은 A-5형·외날개·PAD, 나머지는 A-1형 식(단가계산기와 같음)
+var CORR_SHAPES=[['','A-1형 (일반 택배)'],['A-5형','A-5형 (날개없음)'],['외날개','외날개'],['PAD','패드 (PAD · 깔판)'],['B형','B형 (맞뚜껑)'],['맞뚜껑1','맞뚜껑1 (상하동방향)'],['맞뚜껑2','맞뚜껑2 (상하역방향)'],['AB타입','AB타입 (바닥B+뚜껑A)'],['B타입조립','B타입(조립)'],['C형','C형 (조립식 일체)'],['C타입','C타입'],['D타입','D타입'],['G형','G형 (일체형 조립)'],['G타입','G타입'],['R형','R형 (손잡이)'],['Y형','Y형 (손잡이)'],['싸바리','싸바리'],['기타','기타']];
+function corrShape(v){ v=String(v===undefined||v===null?'':v).trim(); return (v==='A-1형')?'':v; }
+function corrShapeLabel(v){ v=corrShape(v); if(!v) return ''; return v==='PAD'?'PAD':v; }
+// 그 거래처·품명의 제품마스터 형태 ('' = A-1형 · 칼라박스·부자재도 '')
+function shapeOfItem(client,product){ var m=null; try{ m=findMasterRec(client,product); }catch(e){} return (m&&masterKind(m)==='corr')?corrShape(m.shape):''; }
+// 발주 줄의 형태 — 발주서에 남긴 값(poSnap)이 있으면 그것, 없으면 그 수주 거래처의 제품마스터
+function shapeOfPO(p){ try{ if(!p) return ''; if(p.poSnap&&typeof p.poSnap==='object') return (p.poSnap.kind&&p.poSnap.kind!=='corr')?'':corrShape(p.poSnap.shape); var o=p.fromOrder?(loadData('orders').find(function(x){ return x&&x.num===p.fromOrder; })||null):null, c=(o&&o.client)||p.client||''; var m=findMasterRec(c,p.product)||loadData('master').find(function(x){ return x&&x.product===p.product&&(!x.client||x.client===c); })||null; return (m&&masterKind(m)==='corr')?corrShape(m.shape):''; }catch(e){ return ''; } }
+// 패드(PAD): 접지 않는 평판 — 전장=장, 재단=폭, 날개 없음 · 고는 쓰지 않음. 절수는 원단 전폭(1300~2500)에 폭이 몇 장 앉는지(1~12)
+function _calcDimsPad(J,P){
+  if(!J||!P) return null;
+  var bN=0,bFp=0,bA=Infinity;
+  for(var n=1;n<=12;n++){ var raw=P*n+18; if(raw<1300||raw>2500) continue; var fp=c50(raw), a=fp/n; if(a<bA){ bA=a; bN=n; bFp=fp; } }
+  var area=bN?(J*bFp/bN)/1000000:0;
+  return {전장:J,재단p:P,nalgae:'',jeolsu:bN?bN+'절 (전폭'+bFp+'mm)':'',area:Math.round(area*10000)/10000,jeonp:bFp,절수:bN};
+}
+function calcDims(J,P,G,shape){
+  shape=corrShape(shape);
+  if(shape==='PAD') return _calcDimsPad(J,P);
   if(!J||!P||!G) return null;
+  if(shape==='A-5형'||shape==='외날개'){   // 단가계산기와 같은 재단식: A-5형 = 폭+고+폭(날개 여유 없음) · 외날개 = 고+폭/2
+    var _hp=Math.ceil(P/2), _base=(shape==='A-5형')?(P+G+P):(G+_hp), _b={ng:0,n:0,fp:0,a:Infinity}, _mx=(shape==='A-5형'||J===P)?0:4;
+    for(var _ng=0;_ng<=_mx;_ng+=2){ [2,3,4,5].forEach(function(n){ var raw=(_base+_ng)*n+18; if(raw<1300||raw>2500) return; var fp=c50(raw), a=fp/n; if(a<_b.a){ _b={ng:_ng,n:n,fp:fp,a:a}; } }); }
+    var _jj=J*2+P*2+40, _ar=_b.n?(_jj*_b.fp/_b.n)/1000000:0;
+    return {전장:_jj,재단p:_base+_b.ng,nalgae:(shape==='A-5형')?(P+'+'+G+'+'+P):(G+'+'+(_hp+_b.ng)),jeolsu:_b.n?_b.n+'절 (전폭'+_b.fp+'mm)':'',area:Math.round(_ar*10000)/10000,jeonp:_b.fp,절수:_b.n};
+  }
   const 전장=J*2+P*2+40;
   const halfP=Math.ceil(P/2); // 폭 홀수일 때 올림 (예: 185→93)
   const 재단순수=halfP+G+halfP;
@@ -7770,8 +7798,8 @@ function calcDims(J,P,G){
   const area=bN2?(전장*bFp/bN2)/1000000:0;
   return {전장,재단p,nalgae:half+'+'+G+'+'+half,jeolsu:bN2?bN2+'절 (전폭'+bFp+'mm)':'',area:Math.round(area*10000)/10000,jeonp:bFp,절수:bN2};
 }
-function fillDimFields(prefix,J,P,G){
-  const d=calcDims(J,P,G); if(!d) return;
+function fillDimFields(prefix,J,P,G,shape){
+  const d=calcDims(J,P,G,shape); if(!d) return;
   const ge=function(id){return document.getElementById(id);};
   if(ge(prefix+'_jeonj')) ge(prefix+'_jeonj').value=d.전장;
   if(ge(prefix+'_rp'))    ge(prefix+'_rp').value=d.재단p;
@@ -7782,22 +7810,24 @@ function fillDimFields(prefix,J,P,G){
 }
 function calcOrderDims(){
   const J=+document.getElementById('o_jang').value||0,P=+document.getElementById('o_pok').value||0,G=+document.getElementById('o_go').value||0;
-  fillDimFields('o',J,P,G);
+  fillDimFields('o',J,P,G,shapeOfItem((document.getElementById('o_client')||{}).value||'',(document.getElementById('o_product')||{}).value||''));
 }
 function calcPODims(){
   const J=+document.getElementById('po_jang').value||0,P=+document.getElementById('po_pok').value||0,G=+document.getElementById('po_go').value||0;
-  fillDimFields('po',J,P,G);
+  fillDimFields('po',J,P,G,_poFormShape());
 }
 function calcMasterDims(){
   const J=+document.getElementById('m_jang').value||0,P=+document.getElementById('m_pok').value||0,G=+document.getElementById('m_go').value||0;
-  fillDimFields('m',J,P,G);
+  const _sh=_mShapeGet(); // 형태 (v2.6.10)
+  if(!calcDims(J,P,G,_sh)){ ['m_jeonj','m_rp','m_nalgae','m_jeolsu','m_area'].forEach(function(id){ var e=document.getElementById(id); if(e&&_sh) e.value=''; }); }
+  fillDimFields('m',J,P,G,_sh);
   // 적재방수 추천
   if(typeof PATTERNS==='undefined') return;
   const tL=(typeof REC_TRUCK!=='undefined')?REC_TRUCK[0]:8500,tW=(typeof REC_TRUCK!=='undefined')?REC_TRUCK[1]:2350,PALLET=1100; // 단가계산기의 ⭐추천과 같은 차량
   let bestPat=null,bestTotal=-1,bestCnt=-1;
-  const d=calcDims(J,P,G); if(!d) return;
+  const d=calcDims(J,P,G,_sh); if(!d) return;
   const patResults=[];
-  PATTERNS.forEach(function(pat){
+  (_sh==='PAD'?[]:PATTERNS).forEach(function(pat){ // 패드는 접는 상자의 적재 추천을 하지 않음
     const sz=pat.getSizes(J,P,d.재단p);
     if(!sz||sz.totalW<=0||sz.totalD<=0) return;
     if(sz.totalW>1370||sz.totalD>1370) return;
@@ -8924,6 +8954,7 @@ function editDelivery(outNo){
   // 이 출고번호의 기록 가운데 하나라도 마감된 달 날짜면 수정하지 않음 (공용 마감 확인)
   if(!closedMonthGuard(matching.map(function(d){ return d.date||''; }),'출고 수정')) return;
   var totalFreight=matching.reduce(function(a,d){return a+(+(d.freight||0));},0);
+  var _frbWas=false; try{ var _fb0=_frbBillMap()[outNo]; _frbWas=!!_fb0; }catch(e){} // 🚛 이 출고의 운반비를 청구해 두었는지 (v2.6.9)
   var meta=[];
   var rows='';
   matching.forEach(function(d,i){
@@ -8986,6 +9017,7 @@ function editDelivery(outNo){
         +' style="width:120px;padding:6px 10px;border:2px solid #E65100;border-radius:6px;font-size:13px;font-weight:700;text-align:right">'
         +'<span style="font-size:12px;color:#555">원</span>'
         +'<span style="font-size:10px;color:#888">(이번 출고 전체 운반비)</span>'
+        +'<label style="display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:#E65100;cursor:pointer;padding:6px 10px;border:1.5px solid #FFCC80;border-radius:6px;background:#FFF8F0" title="적은 운반비를 그 금액 그대로(부가세 별도) 거래처에 청구 — 체크를 끄면 청구를 취소합니다"><input type="checkbox" id="_ed_freight_bill" '+(_frbWas?'checked':'')+' style="width:18px;height:18px;accent-color:#E65100">거래처에 청구</label>'
       +'</div>'
       +'<div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px">'
         +'<button id="_ed_cancel" style="padding:9px 20px;background:#888;color:#fff;border:none;border-radius:6px;font-size:12px;cursor:pointer">취소</button>'
@@ -9001,6 +9033,7 @@ function editDelivery(outNo){
     var newDate=String(document.getElementById('_ed_date').value||'').trim();
     var frRaw=String(document.getElementById('_ed_freight').value||'').trim();
     var newFreight=parseInt(frRaw)||0;
+    var _frbChk=!!((document.getElementById('_ed_freight_bill')||{}).checked);
     // 수량: 0 이상의 정수만 (빈칸·음수·소수는 저장하지 않음 — 예전에는 빈칸이 0매 기록으로, 음수가 그대로 남았음)
     var badQ=[], newQtys=matching.map(function(d,i){ var s=String(document.getElementById('_ed_qty_'+i).value||'').trim(), n=Number(s); if(s===''||!isFinite(n)||n<0||Math.floor(n)!==n) badQ.push(meta[i].cp.p); return n; });
     if(badQ.length){ alert('출고수량은 0 이상의 정수로 넣어 주세요.\n(품목을 이 출고에서 빼려면 0)\n\n확인할 품목: '+badQ.join(', ')); return; }
@@ -9051,7 +9084,7 @@ function editDelivery(outNo){
       if(!confirm((all?'모든 품목의 수량이 0 입니다 — 이 출고('+outNo+')를 통째로 취소합니다.':'수량 0 인 품목은 이 출고('+outNo+')에서 뺍니다:\n'+_delivRmLines(rmRecs,I))+(devHit.length?'\n\n💰 연동된 개발비 '+devHit.length+'건은 연동이 풀립니다 (다시 출고할 때 연동).':'')+(all&&totalFreight?'\n\n🚛 운반비 '+totalFreight.toLocaleString()+'원도 함께 지워집니다.':'')+'\n\n계속할까요?')) return;
     }
     // 세금계산서를 [발행완료]로 표시한 거래처·달(바꾸기 전·후 날짜 모두)이면 한 번 확인
-    var _chg=recs.some(function(d,i){ return (d.date||'')!==newDate||(+d.qty||0)!==newQtys[i]||newPrices[i]!==undefined; })||newFreight!==totalFreight;
+    var _chg=recs.some(function(d,i){ return (d.date||'')!==newDate||(+d.qty||0)!==newQtys[i]||newPrices[i]!==undefined; })||newFreight!==totalFreight||_frbChk!==_frbWas;
     if(_chg&&!issuedInvoiceConfirm([].concat.apply([],recs.map(function(d){ var c=_dCP(d,I).c; return [{client:c,date:d.date},{client:c,date:newDate}]; })).concat(devHit.filter(function(dc){ return dc.billed; }).map(function(dc){ return {client:dc.client,date:dc.date}; })).concat(_xferPairs(recs,newDate)),'이 출고를 고치면')) return;
     // 적용 ① 남는 줄: 날짜·수량·단가, 운반비는 남는 첫 줄에 (빼는 줄의 운반비는 0 — 이 창의 운반비가 그 출고 전체)
     var firstKeep=-1; newQtys.forEach(function(q,i){ if(q>0&&firstKeep<0) firstKeep=i; });
@@ -9092,8 +9125,10 @@ function editDelivery(outNo){
     if(saveData('deliveries',D.deliveries)===false) return;
     saveData('orders',allOrders);
     if(devMoved||info.devUnlinked.length) saveData('devCosts',devCosts);
+    var _frbRes=null; try{ if(_frbChk||_frbWas){ var _fw={}; _fw[outNo]=_frbChk; _frbRes=_frbApply(_fw); } }catch(e){ console.warn('운반비 청구',e); } // 🚛 청구액·날짜를 이 출고에 맞춤 (v2.6.9)
     doClose();
     renderAll();
+    if(_frbRes&&(_frbRes.made||_frbRes.upd||_frbRes.del||_frbRes.skip.length)) try{ showInfoToast('🚛 운반비 청구 — '+outNo+(_frbRes.skip.length?' · ⚠ 못 맞춤: '+_frbRes.skip.join(', '):(_frbRes.del?' · 청구 취소':' · '+_frbRes.amt.toLocaleString()+'원 (부가세 별도)')),_frbRes.skip.length?'#E65100':'#2E7D32'); }catch(e){}
     if(rmRecs.length||info.notes.length) try{ showInfoToast('✏️ 출고 수정 — '+outNo+(rmRecs.length?' · '+rmRecs.length+'품목 뺌':'')+(info.devUnlinked.length?' · 개발비 '+info.devUnlinked.length+'건 연동 해제':'')+(info.notes.length?' · '+info.notes.join(' · '):''),'#1565C0'); }catch(e){}
   };
 }
@@ -9323,6 +9358,7 @@ function _showDeliveryPopup(targets, orders, stocks, opts){
           +' style="width:120px;padding:6px 10px;border:2px solid #E65100;border-radius:6px;font-size:13px;font-weight:700;text-align:right">'
           +'<span style="font-size:12px;color:#555">원</span>'
           +'<span id="del_freight_hint" style="font-size:10px;color:#888">(이번 출고 전체 운반비)</span>'
+          +'<label style="display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:#E65100;cursor:pointer;padding:6px 10px;border:1.5px solid #FFCC80;border-radius:6px;background:#FFF8F0" title="적은 운반비를 그 금액 그대로(부가세 별도) 거래처에 청구 — 거래명세표에 「운반비」 줄이 나오고 매출원장·수금에 들어갑니다"><input type="checkbox" id="del_freight_bill" '+((R?R.freightBill:(_oneClient?_frbClientDefault(_oneClient):false))?'checked':'')+' style="width:18px;height:18px;accent-color:#E65100">거래처에 청구</label>'
         +'</div>'
         +'<div id="del_vehicle_wrap" style="display:flex;gap:8px;align-items:stretch;flex-wrap:wrap"></div>'
       +'</div>'
@@ -9389,6 +9425,7 @@ function _showDeliveryPopup(targets, orders, stocks, opts){
     for(var _qi=0;_qi<targets.length;_qi++){ var _qv=_vNum(document.getElementById('del_qty_'+_qi),{label:'출고수량 ('+((targets[_qi].order&&targets[_qi].order.product)||'')+')',min:0,int:true,allowEmpty:true}); if(_qv===null) return; inputQtys.push(_qv); }
     const freight=_vNum(document.getElementById('del_freight'),{label:'운반비',min:0,int:true,allowEmpty:true}); // 0 이상 정수 (A7-09)
     if(freight===null) return;
+    const _frbChk=!!((document.getElementById('del_freight_bill')||{}).checked); // 🚛 운반비를 거래처에 청구 (v2.6.9)
     const allOrders=loadData('orders');
     const allStocks=loadData('stocks');
     const allDeliveries=loadData('deliveries');
@@ -9548,6 +9585,8 @@ function _showDeliveryPopup(targets, orders, stocks, opts){
     if(dcPick.length) saveData('devCosts',latestDevCosts);
     closePopup();
     if(!savedOk) return; // 읽기 전용(뷰어) 권한: 저장되지 않음 — saveData 가 안내하고 화면을 되돌리므로 완료 안내는 띄우지 않음
+    // 🚛 운반비 청구 (v2.6.9): 체크했으면 낸 운반비 그대로 청구 · 이미 청구한 출고번호에 품목을 더했으면 청구액도 맞춤
+    var _frbRes=null; try{ var _frbBills=_frbBillMap(), _frbWant={}; groups.forEach(function(g){ if(_frbChk||_frbBills[g.outNo]) _frbWant[g.outNo]=true; }); if(Object.keys(_frbWant).length) _frbRes=_frbApply(_frbWant); }catch(e){ console.warn('운반비 청구',e); }
     // 다 나간 수주(남는 재고로 다 냄)에 발주 전 줄이 남았으면 지울지 물음 (R1-05 — 그대로 두면 미발주로 남아 또 발주하게 됨)
     try{ _doneOrderCleanupAsk(okItems.map(function(it){ return it.o.num; })); }catch(e){ console.warn('남은 줄 정리',e); }
     if(errors.length>0) alert('⚠️ 아래 항목은 처리되지 않았습니다:\n\n'+errors.join('\n')+errHint);
@@ -9557,6 +9596,7 @@ function _showDeliveryPopup(targets, orders, stocks, opts){
       var msg=addTo?(addTo+' 에 '+okItems.length+'건을 추가했습니다 (출고일 '+batchDate+')')
         :('출고 완료 — '+groups.map(function(g){ return (groups.length>1?g.client+' ':'')+g.outNo; }).join(' · ')+(batchDate!==today()?' (출고일 '+batchDate+')':'')+(groups.length>1?' — 거래처 '+groups.length+'곳이라 출고번호를 따로 매겼습니다':''));
       if(closedNotes.length) msg+=' · '+closedNotes.join(' · ');
+      if(_frbRes&&(_frbRes.made||_frbRes.upd)) msg+=' · 🚛 운반비 '+_frbRes.amt.toLocaleString()+'원 청구'; else if(_frbChk&&freight>0&&_frbRes&&_frbRes.skip.length) msg+=' · ⚠ 운반비 청구 못 함: '+_frbRes.skip.join(', '); else if(_frbChk&&!(freight>0)) msg+=' · 운반비가 0 이라 청구하지 않음';
       var _pl=groups.map(function(g){ return {outNo:g.outNo,client:g.client}; });
       doneToast(msg,{label:'🖨️ 거래명세표',ms:8000,fn:function(){ _delivPrintAfter(_pl); }}); // 수주 저장·발주·입고와 같은 모양 (A8-13) · 8초 (R1-09 — 20초 동안 다음 출고 창의 버튼을 가리던 것)
     }catch(e){}
@@ -9567,7 +9607,7 @@ function _delivPopupSnapshot(targets){
   var s={qty:{},price:{},dcOff:[]}, ge=function(id){ return document.getElementById(id); };
   targets.forEach(function(t,i){ var q=ge('del_qty_'+i), p=ge('del_price_'+i); if(q) s.qty[t.order.num]=parseInt(q.value)||0; if(p) s.price[t.order.num]={v:+p.value||0,auto:p.dataset.auto==='1',src:p.dataset.src||''}; });
   var d=ge('del_date'), sel=ge('del_outno_sel'), fr=ge('del_freight');
-  s.date=d?d.value:''; s.outNo=sel?sel.value:''; s.freight=fr?(parseInt(fr.value)||0):0;
+  s.date=d?d.value:''; s.outNo=sel?sel.value:''; s.freight=fr?(parseInt(fr.value)||0):0; s.freightBill=!!((ge('del_freight_bill')||{}).checked);
   Array.prototype.forEach.call(document.querySelectorAll('.dc_link_chk'),function(c){ if(!c.checked&&!c.disabled){ var t=targets[+c.getAttribute('data-ti')]; if(t) s.dcOff.push(t.order.num+'|'+c.getAttribute('data-dc-id')); } });
   return s;
 }
@@ -10444,6 +10484,8 @@ function _buildReceiptDoc(orderList, outNo, showPrice, selectedDevCostIds, mc, o
       });
     });
   }
+  // 🚛 청구한 운반비 → 그 출고의 명세표에 「운반비」 한 줄 (v2.6.9 — 매출원장·수금과 같은 금액)
+  if(outNo&&!opts.planned){ try{ var _fb=_frbBillMap()[outNo]; if(_fb&&_frbLive(_fb)&&+_fb.salesAdj&&sameClient(_fb.client,first.client)) allItems.push({product:'운반비',spec:'',qty:1,uprice:+_fb.salesAdj,supply:+_fb.salesAdj,date:String(_fb.date||'').replace(/^(\d{4})-(\d{2})-(\d{2}).*$/,'$2/$3'),isExtra:true}); }catch(e){} }
   var zeroPrice=[]; allItems.forEach(function(it){ if(!it.isExtra&&!(+it.uprice>0)&&zeroPrice.indexOf(it.product)===-1) zeroPrice.push(it.product); });
 
   var pageChunks=[];
@@ -10771,7 +10813,7 @@ function renderMaster(){
     const bg=m.inactive?'#F2F2F2':(i%2===0?'#FFF':'#F8F9FA');
     // 치수 자동계산 — 저장된 값 없을 때 on-the-fly 계산
     const _k=masterKind(m), _box=(_k==='corr'), _kst=_box?'':kindSpecText(m); // 구분 (v2.6.8): 골·원지·재단·적재 칸은 골판지만
-    const _d=(_box&&m.jang&&m.pok&&m.go&&(!m.재단p||!m.nalgae||!m.jeolsu||!m.area))?calcDims(+m.jang,+m.pok,+m.go):null;
+    const _d=(_box&&m.jang&&m.pok&&(m.go||corrShape(m.shape)==='PAD')&&(!m.재단p||!m.nalgae||!m.jeolsu||!m.area))?calcDims(+m.jang,+m.pok,+m.go,m.shape):null;
     const _재단p=_box?(m.재단p||(_d?_d.재단p:0)):0;
     const _nalgae=_box?(m.nalgae||(_d?_d.nalgae:'')):'';
     const _jeolsu=_box?(m.jeolsu||(_d?_d.jeolsu:'')):'';
@@ -10959,7 +11001,7 @@ function _orderDestList(client){
   dl.innerHTML=cands.map(function(v){ var d=findDest(client,v); return '<option value="'+_ddEsc(v)+'">'+(d?_ddEsc([d.addr,d.manager,d.tel].filter(Boolean).join(' · ')):'')+'</option>'; }).join('');
   _orderDestHint();
 }
-// 고른 납품처가 거래처등록에 있으면 주소·담당·연락처를 보여 줌 (발주서 비고란에도 함께 찍힘)
+// 고른 납품처가 거래처등록에 있으면 주소·담당·연락처를 보여 줌 (발주서 납품처 칸에도 함께 찍힘)
 function _orderDestHint(){
   var el=document.getElementById('o_dest_info'); if(!el) return;
   var client=(document.getElementById('o_client')||{}).value||'', dest=(document.getElementById('o_dest')||{}).value||'';
@@ -11143,12 +11185,14 @@ function fillOrderFromProduct(){
     try{ var _ssc=document.getElementById('o_stock_ship'); if(_ssc&&!_ssc.checked&&+((document.getElementById('o_edit_idx')||{}).value)<0) _ssc.checked=true; }catch(e){}
     if(hint){ var _cpv=_commonClientPrice(found,clientName); hint.style.display=''; hint.innerHTML='🧷 공용 품목'+((_fk==='sub'&&kindSpecText(found))?' ('+_ddEsc(kindSpecText(found))+')':'')+' · 단위 <b>'+_ddEsc(found.unit||'매')+'</b> · '+(_cpv>0?'이 거래처 단가 <b>'+_cpv.toLocaleString()+'원</b> (기본 '+(+found.price||0).toLocaleString()+'원)':'거래처별 단가 없음 → 기본 단가 <b>'+(+found.price||0).toLocaleString()+'원</b>')+' · 재고는 거래처와 상관없이 하나로 관리되어 "재고에서 출고"가 기본입니다.'; }
   }
+  // 제품마스터의 납품처 (v2.6.11): 새 수주에서 납품처 칸이 비었거나 자동으로 들어간 값이면 그 제품의 납품처로 (없으면 거래처 관리상호 — 지금까지와 같음)
+  try{ var _de=document.getElementById('o_dest'); if(_de&&+((document.getElementById('o_edit_idx')||{}).value)<0&&!found.common){ var _au=_de.dataset.auto, _cl=findClient(clientName), _tg=_nm(found.dest)||((_cl&&_cl.alias)?String(_cl.alias):''); if((!_de.value||(_au&&_de.value===_au))&&_tg&&_de.value!==_tg){ _de.value=_tg; _de.dataset.auto=_tg; _orderDestHint(); } } }catch(e){}
   if(_fk==='corr'&&found.flute) document.getElementById('o_flute').value=String(found.flute).trim().replace(/\s*골$/,'')+'골';
   if(_fk==='corr'&&found.paper) document.getElementById('order_paper').value=found.paper;
   if(found.jang)  document.getElementById('o_jang').value=found.jang;
   if(found.pok)   document.getElementById('o_pok').value=found.pok;
   if(found.go)    document.getElementById('o_go').value=found.go;
-  if(_fk==='corr'&&found.jang&&found.pok&&found.go) calcOrderDims();
+  if(_fk==='corr'&&found.jang&&found.pok&&(found.go||corrShape(found.shape)==='PAD')) calcOrderDims();
   document.getElementById('o_vendor').value=found.buy_vendor||'';
   document.getElementById('o_buy_price').value=found.buy_price||'';
   var oPalQty=document.getElementById('o_pallet_qty');
@@ -11308,7 +11352,7 @@ function saveOrder(){
   const J=+g('o_jang').value||0;
   const P=+g('o_pok').value||0;
   const G=+g('o_go').value||0;
-  const d=calcDims(J,P,G);
+  const d=calcDims(J,P,G,shapeOfItem((g('o_client')||{}).value||'',(g('o_product')||{}).value||''));
   const data={
     date:(g('o_date').value||'').trim(),
     num:(g('o_num').value||'').trim()||autoOrderNum(),
@@ -11383,7 +11427,7 @@ function saveOrder(){
     data.stockShip=stockShip;
     _mg=_mergeEdit('orders',cur,data,{label:'수주',skip:['전장','jeonp','재단p','nalgae','jeolsu','area']}); if(!_mg){ delete data.stockShip; return; }
     stockShip=!!data.stockShip; delete data.stockShip;
-    { const d2=(_ok!=='corr')?null:calcDims(+data.jang||0,+data.pok||0,+data.go||0); data.전장=d2?d2.전장:''; data.jeonp=d2?d2.jeonp:''; data.재단p=d2?d2.재단p:''; data.nalgae=d2?d2.nalgae:''; data.jeolsu=d2?d2.jeolsu:''; data.area=d2?d2.area:''; } // 장·폭·고를 합쳤으면 계산 칸도 그 값으로
+    { const d2=(_ok!=='corr')?null:calcDims(+data.jang||0,+data.pok||0,+data.go||0,shapeOfItem(data.client,data.product)); data.전장=d2?d2.전장:''; data.jeonp=d2?d2.jeonp:''; data.재단p=d2?d2.재단p:''; data.nalgae=d2?d2.nalgae:''; data.jeolsu=d2?d2.jeolsu:''; data.area=d2?d2.area:''; } // 장·폭·고를 합쳤으면 계산 칸도 그 값으로
     const prev=JSON.parse(JSON.stringify(cur)); // 수정 전 값 (아래 대기 줄 반영에서 '바꾼 것만' 가리는 데 씀)
     Object.assign(cur,data);
     if(!(cur.unitPrice>0)) delete cur.unitPrice; // 단가 칸을 비우면 이번 수주 단가 기록을 지움 → 출고 때 제품마스터 단가 (WP-O)
@@ -11979,7 +12023,7 @@ function openPOModal(idx=-1){
     document.getElementById('po_buy_price').value=p.buy_price||'';
     fillClientDatalist2();
     const _pk=_poLineKind(p); // 구분 (v2.6.8): 칼라박스·부자재 줄은 골·원지·재단 칸이 없음
-    if(_pk==='corr'&&p.jang&&p.pok&&p.go) calcPODims();
+    if(_pk==='corr'&&p.jang&&p.pok&&(p.go||shapeOfPO(p)==='PAD')) calcPODims();
     try{ _poKindLayout(_pk,p.unit||'매'); }catch(e){}
     lockFields(true);
     // 안내: 연결된 수주 · 수주 비고(발주서에 전할 말이 있으면 아래 비고 칸에) · 발주서 비고란에는 수주의 납품처가 함께 찍힘
@@ -12005,7 +12049,7 @@ function poFillFromMaster(){
   var _mk=masterKind(m); // v2.6.8
   if(_mk==='corr'&&m.paper) set('po_paper',m.paper);
   if(_mk==='corr'&&m.flute) set('po_flute',String(m.flute).trim().replace(/\s*골$/,'')+'골');
-  if(m.jang&&m.pok&&m.go){ set('po_jang',m.jang); set('po_pok',m.pok); set('po_go',m.go); if(_mk==='corr') calcPODims(); }
+  if(m.jang&&m.pok&&(m.go||corrShape(m.shape)==='PAD')){ set('po_jang',m.jang); set('po_pok',m.pok); set('po_go',m.go||''); if(_mk==='corr') calcPODims(); }
   try{ showInfoToast('제품마스터의 발주처·매입단가·원지·치수를 불러왔습니다 — [저장]을 눌러야 이 발주 줄에 반영됩니다.','#1F4E79'); }catch(e){}
 }
 
@@ -12024,7 +12068,7 @@ function savePO(){
   const J=+document.getElementById('po_jang').value||0;
   const P=+document.getElementById('po_pok').value||0;
   const G=+document.getElementById('po_go').value||0;
-  const d=calcDims(J,P,G);
+  const d=calcDims(J,P,G,_poFormShape());
   const qn=_vNum(document.getElementById('po_qty'),{label:'수량',min:1,int:true,warnOver:1000000,unit:'매'}); if(qn===null) return; // 다른 숫자 칸과 같은 규칙
   const data={
     date:idx===-1?poDate:(cur.date||poDate),
@@ -12060,7 +12104,7 @@ function savePO(){
   } else {
     // 두 기기 동시 수정 (A5-05): 이 창에서 바꾼 칸만 — 창을 연 사이 다른 기기가 바꾼 칸은 그 값을 그대로
     _mg=_mergeEdit('pos',cur,data,{label:'발주 줄',skip:['jeonj','jeonp','rp','nalgae','jeolsu']}); if(!_mg) return;
-    { const d2=(_pk!=='corr')?null:calcDims(+data.jang||0,+data.pok||0,+data.go||0); data.jeonj=d2?d2.전장:''; data.jeonp=d2?d2.jeonp:''; data.rp=d2?d2.재단p:''; data.nalgae=d2?d2.nalgae:''; data.jeolsu=d2?d2.jeolsu:''; }
+    { const d2=(_pk!=='corr')?null:calcDims(+data.jang||0,+data.pok||0,+data.go||0,shapeOfPO(Object.assign({},cur,data,{poSnap:null}))); data.jeonj=d2?d2.전장:''; data.jeonp=d2?d2.jeonp:''; data.rp=d2?d2.재단p:''; data.nalgae=d2?d2.nalgae:''; data.jeolsu=d2?d2.jeolsu:''; }
     const qn2=+data.qty||0; // 합친 뒤의 수량
     // 발주처를 바꿨는데 매입단가는 그대로면 확인 (발주처마다 단가가 다를 수 있음 — 매입원장·원가가 이 값으로 계산됨)
     if(canonClient(data.vendor)!==canonClient(cur.vendor||'')&&(+data.buy_price||0)===(+cur.buy_price||0)&&(typeof canSee!=='function'||canSee('cost'))&&!confirm('발주처를 '+(cur.vendor||'-')+' → '+data.vendor+' (으)로 바꿨습니다.\n매입단가 '+(+data.buy_price||0).toLocaleString()+'원 그대로 저장할까요?\n\n[취소]를 누르면 창으로 돌아가 매입단가를 고칠 수 있습니다.')) return;
@@ -12107,18 +12151,28 @@ function poNoteClean(note){
 //  · 비고란 = 납품처(있으면) + 발주 때 직접 입력한 비고.
 //    납품처: 연결된 수주가 있으면 그 수주의 납품처(수주관리에 보이는 값). 수주와 연결되지 않은 줄(엑셀로 올린 발주 · 예전에 연결이 지워진 줄)은 발주 줄에 적힌 납품처.
 //    납품처가 없으면 예전과 똑같이 비고만 나옴
-function poRemarkHtml(p, linkedOrd){
+// 발주서 「납품처」 칸 (v2.6.11 — 예전의 비고 칸) : 납품처 이름 + 주소·담당·연락처, 그 아래에 발주 줄의 비고
+//  납품처를 정하는 순서: ① 수주(발주 줄)에 적은 납품처 ② 그것이 비었거나 자동으로 들어간 거래처 관리상호면 제품마스터의 납품처 ③ 그것도 없으면 거래처 자신(기본 주소)
+//  주소: 거래처등록의 납품처면 그 주소 · 등록된 납품처가 아니고 거래처 자신이면 거래처의 기본 주소 · 직접 적은 다른 이름이면 이름만
+function poDestInfo(p, linkedOrd){
   p=p||{};
   var ord=(p.fromOrder&&linkedOrd&&linkedOrd.num===p.fromOrder)?linkedOrd:null;
-  var dest=String((ord?ord.dest:p.dest)||'').replace(/\s+/g,' ').trim();
-  var note=poPrintText(poNoteClean(p.note));
-  if(!dest) return note;
-  // 거래처등록의 납품처면 주소·담당·연락처도 함께 (공장에서 거래처로 바로 보낼 때 주소를 따로 알려 주지 않아도 되게)
-  var dd=null; try{ dd=findDest((ord&&ord.client)||p.client||'',dest); }catch(e){ dd=null; }
-  var extra=dd?[dd.addr,[dd.manager?'담당 '+dd.manager:'',dd.tel].filter(Boolean).join(' ')].filter(function(x){ return x&&String(x).trim(); }):[];
-  return '<div style="font-size:10px;font-weight:700;color:#555;line-height:1.3">납품처</div>'
-    +'<div style="font-weight:700">'+poPrintText(dest)+'</div>'
-    +extra.map(function(x){ return '<div style="font-size:10px;color:#333;line-height:1.3">'+poPrintText(x)+'</div>'; }).join('')
+  var client=(ord&&ord.client)||p.client||'', cl=null; try{ cl=client?findClient(client):null; }catch(e){ cl=null; }
+  var N=function(v){ return String(v===undefined||v===null?'':v).replace(/\s+/g,' ').trim(); };
+  var dest=N(ord?ord.dest:p.dest), self=function(v){ return !!cl&&!!v&&(v===N(cl.alias)||v===N(cl.name)); };
+  if(!dest||self(dest)){ try{ var m=client?findMasterRec(client,p.product):null; if(m&&!m.common&&N(m.dest)) dest=N(m.dest); }catch(e){} }
+  var dd=null; try{ dd=dest?findDest(client,dest):null; }catch(e){ dd=null; }
+  var lines=[];
+  if(dd) lines=[dd.addr,[dd.manager?'담당 '+dd.manager:'',dd.tel].filter(Boolean).join(' ')];
+  else if(cl&&(!dest||self(dest))){ if(!dest) dest=N(cl.alias)||N(cl.name); lines=[cl.addr,[cl.manager?'담당 '+cl.manager:'',cl.tel].filter(Boolean).join(' ')]; }   // 등록된 납품처가 없으면 거래처 기본 주소
+  return {name:dest,lines:lines.map(N).filter(Boolean)};
+}
+function poRemarkHtml(p, linkedOrd){
+  p=p||{};
+  var d=poDestInfo(p,linkedOrd), note=poPrintText(poNoteClean(p.note));
+  if(!d.name) return note;
+  return '<div style="font-weight:700">'+poPrintText(d.name)+'</div>'
+    +d.lines.map(function(x){ return '<div style="font-size:10px;color:#333;line-height:1.3">'+poPrintText(x)+'</div>'; }).join('')
     +(note?'<div style="margin-top:4px;padding-top:3px;border-top:1px dotted #999">'+note+'</div>':'');
 }
 // ════ 발주서 출력 공통 — 출력 방식 선택(이미지/인쇄) · 이미지 미리보기 · 인쇄 창 (거래명세표와 같은 방식) ════
@@ -12350,6 +12404,7 @@ function _poSpecOf(p,ord){
     bonghap:String((m&&m.bonghap)||''), pallet_type:String((m&&m.pallet_type)||''),
     inks:m?[m.ink1,m.ink2,m.ink3,m.ink4].filter(Boolean).map(String):[], buy_code:String((m&&m.buy_code)||'')
   },m);
+  // (형태는 아래 _poSpecKind 가 붙임 — v2.6.10)
 }
 // 발주서 줄 순서 — 첫 출력·재출력이 같은 순서 (수주번호 → 품명, 수주 없는 줄은 뒤에)
 function _poRowCmp(a,b){
@@ -12373,15 +12428,17 @@ function _poDocHtml(d){
   var tableRows=rows.map(function(r,i){
     var p=r.p||{}, sp=r.spec||{}, qty=+r.qty||0; totalQty+=qty;
     var mJ=+sp.jang||0, mP=+sp.pok||0, mG=+sp.go||0;
-    var dims=calcDims(mJ,mP,mG);
+    var _psh=corrShape(sp.shape), dims=calcDims(mJ,mP,mG,_psh); // 형태 (v2.6.10): 패드는 전장=장·재단=폭, 치수는 장×폭
     var jeonj=dims?dims.전장:(E(p.jeonj)||'-'), jeonp=dims?dims.jeonp:'-', jeolsu=dims?dims.절수:'-';
-    var jangpokgo=(mJ&&mP&&mG)?mJ+'×'+mP+'×'+mG:'-';
-    var nalgae=E(sp.nalgae||(dims?dims.nalgae:'-')||'-');
+    var jangpokgo=(_psh==='PAD')?((mJ&&mP)?mJ+'×'+mP:'-'):((mJ&&mP&&mG)?mJ+'×'+mP+'×'+mG:'-');
+    // 날+고+날=절단폭 (v2.6.11) — 예: 132+295+132=559
+    var _nb=(_psh==='PAD')?'':String((_psh?(dims?dims.nalgae:''):sp.nalgae)||(dims?dims.nalgae:'')||'').replace(/\s+/g,''), _np=/^\d+(\+\d+)+$/.test(_nb)?_nb.split('+').map(Number):null;
+    var nalgae=(_psh==='PAD')?'PAD':((_nb?E(_nb)+(_np?'='+_np.reduce(function(a,b){ return a+b; },0):''):'-')+(_psh?' · '+E(corrShapeLabel(_psh)):''));
     var mRedan=dims?dims.재단p:0;
     var patLabel=sp.pattern?(String(sp.pattern).match(/\d+방/)||[''])[0]:'';
     var mPat=PATTERNS.find(function(pt){return pt.label===patLabel;});
     var patSVG='';
-    if(mPat&&mJ&&mP&&mRedan){
+    if(mPat&&mJ&&mP&&mRedan&&_psh!=='PAD'){
       var SZ=50, pd=mPat.getSizes(mJ,mP,mRedan);
       var sc=Math.min((SZ-4)/pd.totalW,(SZ-4)/pd.totalD,0.12);
       var bxs=mPat.drawBoxes(mJ,mP,mRedan,sc);
@@ -12406,7 +12463,7 @@ function _poDocHtml(d){
       +'<td style="'+td+'">'+jeonj+'</td>'
       +'<td style="'+td+'">'+jeonp+'</td>'
       +'<td style="'+td+'">'+jeolsu+'</td>'
-      +'<td style="'+td+'">'+jangpokgo+'<br><span style="font-size:10px;color:#555">('+nalgae+')</span></td>'
+      +'<td style="'+td+'">'+jangpokgo+'<br><span style="font-size:11px;color:#333;white-space:nowrap">'+nalgae+'</span></td>'
       +'<td style="padding:4px 4px;border:1px solid #ccc;text-align:center;vertical-align:middle">'+patternVal+(patSVG?'<br>'+patSVG:'')+'</td>'
       +'<td style="'+td+'">'+bandingVal+'</td>'
       +'<td style="'+td+'">'+layerVal+'</td>'
@@ -12422,7 +12479,7 @@ function _poDocHtml(d){
   // 머리글 납기요청일: 줄마다 다르면 가장 이른 날 ~ 늦은 날 (예전에는 한 줄의 납기만 나왔음)
   var dues=rows.map(function(r){ return String((r.p&&r.p.due)||''); }).filter(Boolean).sort().filter(function(v,i,a){ return a.indexOf(v)===i; });
   var dueHead=!dues.length?'-':(dues.length===1?E(dues[0]):E(dues[0])+' ~ '+E(dues[dues.length-1])+' <span style="font-size:10px;color:#666">(줄별 납기 참조)</span>');
-  var cols=showPrice?[2,11,3,6,3.5,3.5,3,8,5,3,3,5,4,6,5,4,5,10,7]:[2,13,3,6,3.5,3.5,3,8,5,3,3,5,5,4,5,14,7];
+  var cols=showPrice?[2,11,3,6,3.5,3.5,3,8,5,3,3,5,4,6,5,4,5,7,10]:[2,13,3,6,3.5,3.5,3,8,5,3,3,5,5,4,5,9,12]; // 납품처 칸을 넓힘 (v2.6.11 — 주소가 들어감)
   var memo=String(d.memo||'').trim();
   var foot=(mc.name||mc.addr||mc.tel)?[coName,mc.addr,mc.tel?'TEL '+mc.tel:'',mc.fax?'FAX '+mc.fax:''].filter(function(x){ return x&&String(x).trim(); }).map(E).join(' | '):'두리글로벌 | 경기도 안성시';
   return '<!DOCTYPE html><html lang="ko"><head><meta charset="UTF-8"><title>발주서_'+E(d.num)+'</title>'
@@ -12450,8 +12507,8 @@ function _poDocHtml(d){
     +'<div style="display:flex"><span style="'+il+'">담당자</span><span style="'+iv+'">'+E(d.mgr||'')+(d.mgr&&mc.tel?' <span style="color:#555">('+E(mc.tel)+')</span>':'')+'</span></div>'
     +'</div></div>'
     +'<table><colgroup>'+cols.map(function(w){ return '<col style="width:'+w+'%">'; }).join('')+'</colgroup>'
-    +(_nk?'<thead><tr><th>No</th><th style="text-align:left">품명</th><th colspan="9">사양</th><th>수량</th>'+(showPrice?'<th>단가(원)</th><th>금액(원)</th>':'')+'<th>납기일</th><th colspan="4">비고</th></tr></thead>'
-      :'<thead><tr><th>No</th><th style="text-align:left">품명</th><th>골</th><th>원지구성</th><th>전장</th><th>전폭</th><th>절수</th><th>장×폭×고</th><th>적재방수</th><th>밴딩수</th><th>단수</th><th>수량</th>'+(showPrice?'<th>단가(원)</th><th>금액(원)</th>':'')+'<th>납기일</th><th>봉합</th><th>파렛트</th><th>잉크</th><th>비고</th></tr></thead>')
+    +(_nk?'<thead><tr><th>No</th><th style="text-align:left">품명</th><th colspan="9">사양</th><th>수량</th>'+(showPrice?'<th>단가(원)</th><th>금액(원)</th>':'')+'<th>납기일</th><th colspan="4">납품처</th></tr></thead>'
+      :'<thead><tr><th>No</th><th style="text-align:left">품명</th><th>골</th><th>원지구성</th><th>전장</th><th>전폭</th><th>절수</th><th>장×폭×고</th><th>적재방수</th><th>밴딩수</th><th>단수</th><th>수량</th>'+(showPrice?'<th>단가(원)</th><th>금액(원)</th>':'')+'<th>납기일</th><th>봉합</th><th>파렛트</th><th>잉크</th><th>납품처</th></tr></thead>')
     +'<tbody>'+tableRows
     +'<tr style="font-weight:700;background:#f5f5f5"><td colspan="11" style="text-align:right">합계</td>'
     +'<td>'+totalQty.toLocaleString()+E(_poTotalUnit(rows))+'</td>'+(showPrice?'<td></td><td>'+totalAmt.toLocaleString()+'원</td>':'')+'<td colspan="5"></td></tr>'
@@ -12738,7 +12795,7 @@ function saveStockPO(){
   var due=g('spo_due'); if(due&&due<today()&&!confirm('납기일('+due+')이 오늘보다 앞입니다. 그대로 저장할까요?')) return;
   if(due&&_vDate(due,{label:'납기일',warnDays:730})===null) return;
   if(_vNum(document.getElementById('spo_price')||'',{label:'매입단가',min:0,int:true,allowEmpty:true})===null) return;
-  var _sk=masterKind(m), d=(_sk==='corr')?calcDims(+m.jang||0,+m.pok||0,+m.go||0):null; // v2.6.8: 칼라박스·부자재는 골·원지·재단 값을 만들지 않음
+  var _sk=masterKind(m), d=(_sk==='corr')?calcDims(+m.jang||0,+m.pok||0,+m.go||0,m.shape):null; // v2.6.8: 칼라박스·부자재는 골·원지·재단 값을 만들지 않음
   var pos=loadData('pos');
   pos.push({date:today(),num:'',vendor:vendor,product:m.product,flute:(_sk==='corr'&&m.flute)?String(m.flute).trim().replace(/\s*골$/,'')+'골':'',paper:(_sk==='corr'&&m.paper)||'',qty:q,unit:(m.unit||'매'),due:due,
     dest:'',jang:+m.jang||0,pok:+m.pok||0,go:+m.go||0,jeonj:d?d.전장:'',jeonp:d?d.jeonp:'',rp:d?d.재단p:'',nalgae:d?d.nalgae:'',jeolsu:d?d.jeolsu:'',
@@ -13504,18 +13561,35 @@ function _mKindFill(m){
   var k=masterKind(m); e.value=k;
   var cr=_mCell('m_common'); if(cr) cr.dataset.legacy=(m&&m.common&&k!=='sub')?'1':'';   // 공용인데 골판지·칼라박스 칸을 쓰는 예전 품목 → 공용 품목 줄을 보여 줌
   var un=document.getElementById('m_unit'); if(un) un.dataset.touched='';
-  _mSelFill(document.getElementById('m_shape'),CB_SHAPES,S(m&&m.shape),'-- 선택 --');
+  _mShapeFill(k,S(m&&m.shape));
+  { var _md=document.getElementById('m_dest'); if(_md) _md.value=S(m&&m.dest); try{ _mDestHint(); }catch(e){} }   // 납품처 (v2.6.11)   // 골판지는 상자 형태(A-1형·패드 …) · 칼라박스는 칼라박스 형태 (v2.6.10)
   var up=document.getElementById('m_up'); if(up) up.value=(m&&+m.up>0)?String(+m.up):'';
   _mCbFill(m&&m.cb);
   _mSelFill(document.getElementById('m_sub_kind'),SUB_KINDS,S(m&&m.subKind),'-- 선택 --');
   var ss=document.getElementById('m_sub_spec'); if(ss) ss.value=S(m&&m.subSpec);
 }
 // 맨 위 구분 단추를 누름
+// 제품의 납품처 (v2.6.11): 그 거래처의 등록 납품처 목록에서 고르거나 직접 입력 — 새 수주의 납품처 칸에 먼저 들어가고, 발주서 납품처 칸에 찍힘. 비우면 거래처 기본 주소
+function _mDestList(){ var dl=document.getElementById('m_dest_list'); if(!dl) return; var client=(document.getElementById('m_client')||{}).value||'', c=null, out=[]; try{ c=client?findClient(client):null; if(c&&c.code) loadData('dests').forEach(function(d){ if(d&&d.clientCode===c.code&&d.name&&out.indexOf(String(d.name))===-1) out.push(String(d.name)); }); }catch(e){} dl.innerHTML=out.slice(0,60).map(function(v){ var d=findDest(client,v); return '<option value="'+_ddEsc(v)+'">'+(d?_ddEsc([d.addr,d.manager,d.tel].filter(Boolean).join(' · ')):'')+'</option>'; }).join(''); }
+function _mDestHint(){ var el=document.getElementById('m_dest_info'); if(!el) return; var client=(document.getElementById('m_client')||{}).value||'', v=(document.getElementById('m_dest')||{}).value||'', d=null, c=null; try{ d=findDest(client,v); c=client?findClient(client):null; }catch(e){} if(d) el.textContent='📍 '+[d.addr,d.manager?'담당 '+d.manager:'',d.tel].filter(Boolean).join(' · '); else if(_nm(v)) el.textContent='거래처등록에 없는 납품처 — 발주서에 이름만 찍힙니다 (주소까지 찍으려면 거래처등록에서 납품처를 등록)'; else el.textContent=(c&&c.addr)?('기본 주소: '+c.addr):''; }
+// 형태 칸 (v2.6.10): 구분에 따라 목록이 다름 — 골판지: 상자 형태(빈 값 = A-1형) · 칼라박스: 칼라박스 형태
+function _mShapeFill(k,cur){
+  var sel=document.getElementById('m_shape'); if(!sel) return; cur=String(cur===undefined||cur===null?'':cur);
+  if(k==='color'){ sel.dataset.kind='color'; _mSelFill(sel,CB_SHAPES,cur,'-- 선택 --'); return; }
+  cur=corrShape(cur); sel.dataset.kind='corr';
+  var opts=CORR_SHAPES.slice(); if(cur&&!opts.some(function(o){ return o[0]===cur; })) opts.push([cur,cur]);
+  sel.innerHTML=opts.map(function(o){ return '<option value="'+_ddEsc(o[0])+'"'+(o[0]===cur?' selected':'')+'>'+_ddEsc(o[1])+'</option>'; }).join('');
+}
+function _mShapeGet(){ var sel=document.getElementById('m_shape'); return (sel&&_mKindGet()==='corr'&&sel.dataset.kind==='corr')?corrShape(sel.value):''; }
+function _mShapeChanged(){ if(_mKindGet()!=='corr') return; var pad=_mShapeGet()==='PAD', g=document.getElementById('m_go'); if(g){ if(pad){ g.value=''; g.placeholder='패드는 고 없음'; } else g.placeholder=''; g.disabled=pad; } try{ calcMasterDims(); }catch(e){} }
+// 발주 입력 창의 형태 — 연결된 수주(또는 고치는 줄)의 제품마스터
+function _poFormShape(){ try{ var g=function(id){ return (document.getElementById(id)||{}).value||''; }; var idx=+g('po_edit_idx'); var cur=(idx>=0)?(loadData('pos')[resolveEditIdx('pos',idx)]||null):null; return shapeOfPO({fromOrder:(cur&&cur.fromOrder)||'',client:(cur&&cur.client)||'',product:g('po_product')}); }catch(e){ return ''; } }
 function _mKindPick(k){
   var e=document.getElementById('m_kind'); if(!e) return;
   k=(k==='color'||k==='sub')?k:'corr';
   if(k===_mKindGet()){ _mKindLayout(); return; }   // 이미 고른 구분 — 그대로 (공용 골판지의 공용 체크가 풀리지 않게)
   e.value=k;
+  if(k!=='sub'){ var _ss=document.getElementById('m_shape'); if(_ss&&_ss.dataset.kind!==k) _mShapeFill(k,''); }   // 구분을 바꾸면 형태 목록도 그 구분 것으로
   var cb=document.getElementById('m_common');
   if(cb&&cb.checked!==(k==='sub')){ cb.checked=(k==='sub'); _mCommonToggle(); return; }   // 부자재 = 공용 품목 (거래처 칸 · 관리번호는 지금까지의 공용 품목 규칙 그대로 · 끝에서 _mKindLayout)
   _mKindLayout();
@@ -13529,18 +13603,18 @@ function _mSubKindPick(){
 }
 // 구분에 맞는 칸만 보이고, 칼라박스·부자재는 칸 순서도 맞춤 (골판지는 처음 순서 그대로)
 var _mOrig=null;
-var M_CELLS={code:'m_code',client:'m_client',commonRow:'m_common',cprices:'m_common_prices',product:'m_product',subInfo:'m_sub_info',subKind:'m_sub_kind',subSpec:'m_sub_spec',shape:'m_shape',up:'m_up',cbHd:'m_cb_hd',cbBox:'m_cb_box',
+var M_CELLS={code:'m_code',client:'m_client',commonRow:'m_common',cprices:'m_common_prices',product:'m_product',subInfo:'m_sub_info',subKind:'m_sub_kind',subSpec:'m_sub_spec',shape:'m_shape',dest:'m_dest',up:'m_up',cbHd:'m_cb_hd',cbBox:'m_cb_box',
   flute:'m_flute',paper:'m_paper',dims:'m_jang',jeonj:'m_jeonj',rp:'m_rp',nalgae:'m_nalgae',jeolsu:'m_jeolsu',area:'m_area',pattern:'m_pattern',palletQty:'m_pallet_qty',palletType:'m_pallet_type',banding:'m_banding',layer:'m_layer',
   price:'m_price',priceBox:'m_price_change_box',vendor:'m_buy_vendor',buy:'m_buy_price',margin:'m_margin_hint',buyBox:'m_buy_change_box',buyCode:'m_buy_code',safety:'m_safety_stock',tools:'m_tools_info',unit:'m_unit',
   procHd:'m_proc_hd',bonghap:'m_bonghap',holder:'m_holder',ink:'m_ink1',inkPad:'m_ink_pad',specHd:'m_spec_hd',spec:'m_spec_file_input',note:'m_note'};
 var M_SELF={priceBox:1,buyBox:1,margin:1,cprices:1,commonRow:1};   // 보이고 숨는 것을 따로 정하는 칸 (단가 변경 상자 · 마진 안내 · 거래처별 단가 · 공용 품목 줄)
 var M_SHOW={
-  corr:['code','client','product','flute','paper','dims','jeonj','rp','nalgae','jeolsu','area','pattern','palletQty','palletType','banding','layer','price','vendor','buy','buyCode','safety','tools','procHd','bonghap','holder','ink','inkPad','specHd','spec','note'],
-  color:['code','client','product','shape','up','dims','cbHd','cbBox','price','safety','vendor','buy','specHd','spec','note'],
+  corr:['code','client','product','shape','flute','paper','dest','dims','jeonj','rp','nalgae','jeolsu','area','pattern','palletQty','palletType','banding','layer','price','vendor','buy','buyCode','safety','tools','procHd','bonghap','holder','ink','inkPad','specHd','spec','note'],
+  color:['code','client','product','shape','up','dest','dims','cbHd','cbBox','price','safety','vendor','buy','specHd','spec','note'],
   sub:['subInfo','code','subKind','product','subSpec','unit','safety','vendor','buy','price','buyCode','note']
 };
 var M_SEQ={
-  color:['code','client','commonRow','cprices','product','shape','up','dims','cbHd','cbBox','price','safety','priceBox','vendor','buy','margin','buyBox','buyCode','unit','specHd','spec','note'],
+  color:['code','client','commonRow','cprices','product','shape','up','dest','dims','cbHd','cbBox','price','safety','priceBox','vendor','buy','margin','buyBox','buyCode','unit','specHd','spec','note'],
   sub:['subInfo','code','subKind','product','subSpec','unit','safety','vendor','buy','margin','buyBox','price','buyCode','priceBox','cprices','note']
 };
 function _mCell(id){ var g=document.getElementById('m_grid'), e=document.getElementById(id); while(e&&g&&e.parentElement&&e.parentElement!==g) e=e.parentElement; return (e&&g&&e.parentElement===g)?e:null; }
@@ -13588,6 +13662,7 @@ function _mKindLayout(){
   // 구분 단추
   Array.prototype.forEach.call(document.querySelectorAll('#m_kind_bar .mk-kind'),function(b){ var on=b.getAttribute('data-kind')===k; b.classList.toggle('on',on); b.setAttribute('aria-pressed',on?'true':'false'); });
   var h=document.getElementById('m_kind_hint'); if(h) h.textContent=KIND_HINT[k]||'';
+  { var _g=document.getElementById('m_go'), _pad=(k==='corr'&&_mShapeGet()==='PAD'); if(_g){ _g.disabled=_pad; _g.placeholder=_pad?'패드는 고 없음':''; } }   // 패드는 고를 쓰지 않음 (v2.6.10)
 }
 // 저장할 때: 구분에 맞춰 자료를 다듬음 — 취소하면 false
 function _mKindSave(data,idx){
@@ -13609,6 +13684,7 @@ function _mKindSave(data,idx){
     if(kOld==='sub'){ data.subKind=''; data.subSpec=''; }   // 부자재였던 제품을 칼라박스로
   } else {
     if(kOld==='color'){ data.kind=''; data.shape=''; data.up=0; data.cb=null; }   // 칼라박스였던 제품을 다른 구분으로
+    if(k==='corr'){ var _sh=_mShapeGet(); if(_sh||(old&&old.shape!==undefined&&old.shape!==null)||kOld==='color') data.shape=_sh; if(_sh==='PAD'){ data.go=0; data.pattern=''; } }   // 골판지 형태 (v2.6.10) — A-1형은 빈 값
     if(k==='sub'){
       data.subKind=g('m_sub_kind'); data.subSpec=g('m_sub_spec'); data.flute=''; data.paper='';
       // 부자재는 치수를 쓰지 않음 — 새로 만들거나 다른 구분에서 바꿔 올 때는 비움 (숨은 칸에 남은 값으로 골판지가 되지 않게)
@@ -13665,7 +13741,7 @@ function _poLineSpecText(p){
 function _poRowKind(sp){ var k=sp&&sp.kind; return (k==='color'||k==='sub')?k:'corr'; }
 // 발주할 때 남기는 규격(poSnap)에 칼라박스·부자재 사양을 더함 — 골판지는 지금까지와 같은 내용
 function _poSpecKind(sp,m){
-  var k=masterKind(m); if(!m||k==='corr') return sp;
+  var k=masterKind(m); if(!m||k==='corr'){ var _cs=m?corrShape(m.shape):''; if(_cs){ sp.shape=_cs; if(_cs==='PAD'){ sp.go=0; sp.nalgae=''; } } return sp; }   // 골판지: A-1형이 아닌 형태만 남김 (v2.6.10)
   sp.kind=k;
   if(k==='color'){ sp.shape=String(m.shape||''); sp.up=+m.up||0; sp.cb=cbLines(m).map(function(x){ return {n:x.n,t:x.t}; }); }
   else { sp.subKind=String(m.subKind||''); sp.subSpec=String(m.subSpec||''); }
@@ -14044,7 +14120,7 @@ function saveMaster(){
   const J=+document.getElementById('m_jang').value||0;
   const P=+document.getElementById('m_pok').value||0;
   const G=+document.getElementById('m_go').value||0;
-  const d=calcDims(J,P,G);
+  const d=calcDims(J,P,G,_mShapeGet());
   const data={
     code:document.getElementById('m_code').value,
     client:document.getElementById('m_client').value,
@@ -14078,6 +14154,7 @@ function saveMaster(){
     if(_cmChk){ data.client=COMMON_CLIENT; data.clientPrices=_mCpRead(); if(data.clientPrices===null) return; }
     else data.clientPrices=[];
     if(_cmChk&&!data.price&&!data.clientPrices.length){ alert('공용 품목은 기본 판매단가나 거래처별 단가 가운데 하나는 있어야 합니다.'); return; } }
+  { var _mdv=_nm((document.getElementById('m_dest')||{}).value), _mold=(idx>=0)?(loadData('master')[idx]||null):null; if(data.common) _mdv=''; if(_mdv||(_mold&&_mold.dest!==undefined&&_mold.dest!==null)) data.dest=_mdv; }   // 납품처 (v2.6.11) — 공용 품목은 거래처마다 달라 두지 않음
   if(!_mKindSave(data,idx)) return; // 품목 구분 (v2.6.8): 칼라박스는 공정 사양을 담고 골·원지·적재 칸은 비움 · 부자재는 종류·규격 · 구분을 바꾸면 한 번 확인
   // 단가·수량 칸은 0 이상 숫자 (A7-09: 판매단가 -600 이 단가 이력에 남던 것)
   //  판매·매입단가는 원 단위 정수만 (R1-13·R3-07 — 523.5원이면 금액에 0.5원이 붙어 화면마다 1원씩 달랐음)
@@ -14117,7 +14194,7 @@ function saveMaster(){
     var oldItem=master[idx];
     // 두 기기 동시 수정 (A5-05): 이 창에서 바꾼 칸만 — 창을 연 사이 다른 기기가 바꾼 칸은 그 값을 그대로 (단가는 아래에서 따로)
     _mgM=_mergeEdit('master',oldItem,data,{label:'제품',skip:['price','재단p','nalgae','jeolsu','area']}); if(!_mgM) return;
-    { var _d2=(data.kind==='color')?null:calcDims(+data.jang||0,+data.pok||0,+data.go||0); data.재단p=_d2?_d2.재단p:''; data.nalgae=_d2?_d2.nalgae:''; data.jeolsu=_d2?_d2.jeolsu:''; data.area=_d2?_d2.area:''; } // 칼라박스는 골판지 재단 계산을 하지 않음 (v2.6.8)
+    { var _d2=(data.kind==='color')?null:calcDims(+data.jang||0,+data.pok||0,+data.go||0,data.shape); data.재단p=_d2?_d2.재단p:''; data.nalgae=_d2?_d2.nalgae:''; data.jeolsu=_d2?_d2.jeolsu:''; data.area=_d2?_d2.area:''; } // 칼라박스는 골판지 재단 계산을 하지 않음 (v2.6.8)
     var _td=today();
     // 이전 단가 = 오늘 적용되는 단가 (예약 단가의 적용일이 지났으면 그 단가) — 수정 창에도 이 값을 보여 줌
     var oldPrice=getPriceAt(oldItem,_td);
@@ -14215,10 +14292,11 @@ function saveMaster(){
 
 // 제품마스터의 발주처·매입단가·원지·골·치수를 바꿨을 때 — 아직 발주하지 않은 그 제품의 수주(발주·입고·출고 없는 것)와 미발주 줄 → {ch, labels, orders:[_id], pos:[_id]} 또는 null
 function _masterPendingPlan(oldItem,data){
-  var F={buy_vendor:'발주처',buy_price:'매입단가',paper:'원지',flute:'골',jang:'장',pok:'폭',go:'고'};
+  var F={buy_vendor:'발주처',buy_price:'매입단가',paper:'원지',flute:'골',jang:'장',pok:'폭',go:'고',shape:'형태'};
   var ch=Object.keys(F).filter(function(k){ var a=oldItem[k], b=data[k];
     if(k==='buy_price'||k==='jang'||k==='pok'||k==='go') return (+a||0)!==(+b||0);
     if(k==='flute') return String(a||'').trim().replace(/\s*골$/,'')!==String(b||'').trim().replace(/\s*골$/,'');
+    if(k==='shape') return masterKind(oldItem)==='corr'&&data.kind!=='color'&&corrShape(a)!==corrShape(b);
     return _nm(a)!==_nm(b); });
   if(!ch.length) return null;
   var I=getIdx(), isMe=function(c,p){ return findMasterRec(c,p,true)===oldItem; }, ords=[], lines=[];
@@ -14235,15 +14313,15 @@ function _masterPendingApply(plan,m){
     else if(k==='paper'){ setO.paper=m.paper||''; setP.paper=m.paper||''; }
     else if(k==='flute'){ setO.flute=m.flute||''; setP.flute=m.flute||''; }
   });
-  if(plan.ch.some(function(k){ return k==='jang'||k==='pok'||k==='go'; })){
-    var d=(masterKind(m)==='corr')?calcDims(+m.jang||0,+m.pok||0,+m.go||0):null;
+  if(plan.ch.some(function(k){ return k==='jang'||k==='pok'||k==='go'||k==='shape'; })){
+    var d=(masterKind(m)==='corr')?calcDims(+m.jang||0,+m.pok||0,+m.go||0,m.shape):null;
     Object.assign(setO,{jang:+m.jang||0,pok:+m.pok||0,go:+m.go||0,전장:d?d.전장:'',jeonp:d?d.jeonp:'',재단p:d?d.재단p:'',nalgae:d?d.nalgae:'',jeolsu:d?d.jeolsu:'',area:d?d.area:''});
     Object.assign(setP,{jang:+m.jang||0,pok:+m.pok||0,go:+m.go||0,jeonj:d?d.전장:'',jeonp:d?d.jeonp:'',rp:d?d.재단p:'',nalgae:d?d.nalgae:'',jeolsu:d?d.jeolsu:''});
   }
   // 구분을 바꿨으면(v2.6.8) 줄마다 재단 값을 그 구분에 맞게 — 칼라박스·부자재는 비우고, 골판지는 그 줄의 치수로 다시 계산 · 미발주 줄의 단위도 맞춤
   var _kNew=masterKind(m), _kCh=!!plan.kOld&&plan.kOld!==_kNew;
-  var _fixO=!_kCh?null:function(o){ var d=(_kNew==='corr')?calcDims(+o.jang||0,+o.pok||0,+o.go||0):null; o.전장=d?d.전장:''; o.jeonp=d?d.jeonp:''; o.재단p=d?d.재단p:''; o.nalgae=d?d.nalgae:''; o.jeolsu=d?d.jeolsu:''; o.area=d?d.area:''; };
-  var _fixP=!_kCh?null:function(p){ var d=(_kNew==='corr')?calcDims(+p.jang||0,+p.pok||0,+p.go||0):null; p.jeonj=d?d.전장:''; p.jeonp=d?d.jeonp:''; p.rp=d?d.재단p:''; p.nalgae=d?d.nalgae:''; p.jeolsu=d?d.jeolsu:''; p.unit=(_kNew==='sub'||p.stockOnly)?(m.unit||'매'):'매'; };
+  var _fixO=!_kCh?null:function(o){ var d=(_kNew==='corr')?calcDims(+o.jang||0,+o.pok||0,+o.go||0,m.shape):null; o.전장=d?d.전장:''; o.jeonp=d?d.jeonp:''; o.재단p=d?d.재단p:''; o.nalgae=d?d.nalgae:''; o.jeolsu=d?d.jeolsu:''; o.area=d?d.area:''; };
+  var _fixP=!_kCh?null:function(p){ var d=(_kNew==='corr')?calcDims(+p.jang||0,+p.pok||0,+p.go||0,m.shape):null; p.jeonj=d?d.전장:''; p.jeonp=d?d.jeonp:''; p.rp=d?d.재단p:''; p.nalgae=d?d.nalgae:''; p.jeolsu=d?d.jeolsu:''; p.unit=(_kNew==='sub'||p.stockOnly)?(m.unit||'매'):'매'; };
   var apply=function(key,ids,set,fix){ if(!ids.length||(!Object.keys(set).length&&!fix)) return 0; var arr=loadData(key), S={}, n=0; ids.forEach(function(i){ S[i]=1; }); arr.forEach(function(r){ if(r&&S[r._id]){ Object.assign(r,set); if(fix) fix(r); n++; } }); if(n) saveData(key,arr); return n; };
   var n1=apply('orders',plan.orders,setO,_fixO), n2=apply('pos',plan.pos,setP,_fixP);
   try{ showInfoToast('📦 아직 발주하지 않은 수주 '+n1+'건 · 미발주 줄 '+n2+'건에 바뀐 '+plan.labels.join('·')+'을(를) 반영했습니다.','#2E7D32'); }catch(e){}
@@ -14524,8 +14602,8 @@ function bulkCalcMasterDims(){
   var master=loadData('master');
   var updated=0;
   master.forEach(function(m){
-    if(m&&masterKind(m)==='corr'&&m.jang&&m.pok&&m.go&&(!m['재단p']||!m.nalgae||!m.jeolsu||!m.area||!m.pattern)){ // 칼라박스·부자재는 골판지 재단 계산을 하지 않음 (v2.6.8)
-      var d=calcDims(+m.jang,+m.pok,+m.go);
+    if(m&&masterKind(m)==='corr'&&corrShape(m.shape)!=='PAD'&&m.jang&&m.pok&&m.go&&(!m['재단p']||!m.nalgae||!m.jeolsu||!m.area||!m.pattern)){ // 칼라박스·부자재는 골판지 재단 계산을 하지 않음 (v2.6.8)
+      var d=calcDims(+m.jang,+m.pok,+m.go,m.shape);
       if(d){
         if(!m['재단p']) m['재단p']=d.재단p;
         if(!m.nalgae)   m.nalgae=d.nalgae;
@@ -15194,7 +15272,7 @@ function switchTab(id){
     else if(id==='tab_delivery'){renderDelivery();renderDevCosts();}
     else if(id==='tab_master') renderMaster();
     else if(id==='tab_client') renderClients();
-    else if(id==='tab_ledger') renderLedger();
+    else if(id==='tab_ledger'){ renderLedger(); try{ _frbBadge(); }catch(e){} }
     else if(id==='tab_purledger') renderPurLedger();
     else if(id==='tab_profit') renderProfit();
     else if(id==='tab_closing'){ renderClosing(); if(typeof renderInvoicePrep==='function') renderInvoicePrep(); }
@@ -16438,7 +16516,7 @@ function _excelApply(plan){
       var ex=arr[u._i]; snap('orders',ex);
       var ck={}; u.changes.forEach(function(c){ ck[c.k]=1; });
       setCh(ex,u);
-      if(ck.jang||ck.pok||ck.go){ var d=(kindOfItem(ex.client,ex.product)==='corr')?calcDims(+ex.jang||0,+ex.pok||0,+ex.go||0):null; ex.전장=d?d.전장:''; ex.jeonp=d?d.jeonp:''; ex.재단p=d?d.재단p:''; ex.nalgae=d?d.nalgae:''; ex.jeolsu=d?d.jeolsu:''; ex.area=d?d.area:''; }
+      if(ck.jang||ck.pok||ck.go){ var d=(kindOfItem(ex.client,ex.product)==='corr')?calcDims(+ex.jang||0,+ex.pok||0,+ex.go||0,shapeOfItem(ex.client,ex.product)):null; ex.전장=d?d.전장:''; ex.jeonp=d?d.jeonp:''; ex.재단p=d?d.재단p:''; ex.nalgae=d?d.nalgae:''; ex.jeolsu=d?d.jeolsu:''; ex.area=d?d.area:''; }
       var num=ex.num;
       if(num){
         var linked=_XL_ORDER_LINKED.some(function(k){ return ck[k]; }); // (계획에서 진행 전 수주만 허용함)
@@ -16470,7 +16548,7 @@ function _excelApply(plan){
     plan.adds.forEach(function(a){
       var o=a.obj;
       if(!o.num) o.num=_xlNewNum(function(){ return autoOrderNum(); },usedO); else usedO[o.num]=1;
-      var d=(kindOfItem(o.client,o.product)==='corr')?calcDims(+o.jang||0,+o.pok||0,+o.go||0):null; // v2.6.8
+      var d=(kindOfItem(o.client,o.product)==='corr')?calcDims(+o.jang||0,+o.pok||0,+o.go||0,shapeOfItem(o.client,o.product)):null; // v2.6.8
       var data={date:o.date,num:o.num,client:o.client,dest:o.dest||'',product:o.product,flute:o.flute||'',paper:o.paper||'',qty:+o.qty||0,due:o.due||'',
         jang:+o.jang||0,pok:+o.pok||0,go:+o.go||0,전장:d?d.전장:'',jeonp:d?d.jeonp:'',재단p:d?d.재단p:'',nalgae:d?d.nalgae:'',jeolsu:d?d.jeolsu:'',area:d?d.area:'',
         vendor:o.vendor||'',buy_price:+o.buy_price||0,note:o.note||'',status:'접수'};
@@ -26665,12 +26743,171 @@ function _xfApply(cancel){
 function _retList(){ var a=loadData('returns'); return Array.isArray(a)?a.filter(function(r){ return r&&typeof r==='object'; }):[]; }
 function _retHasDate(r){ return /^\d{4}-\d{2}/.test(String(r&&r.date||'')); }
 // 금액에 반영하는 기록 (매출 차감·가감) — 매출원장·수금·세금계산서·손익이 씀
-function _salesAdjList(){ return _retList().filter(function(r){ var a=+r.salesAdj; return isFinite(a)&&a!==0&&!!r.client&&_retHasDate(r); }).concat(_xferAdjList()); } // + 🔀 매출 이관한 출고의 계산 줄(보내는 곳 − · 받는 곳 + — v2.6.7 · 손익(_retPLList)에는 넣지 않음)
+function _salesAdjList(){ return _retList().filter(function(r){ var a=+r.salesAdj; return isFinite(a)&&a!==0&&!!r.client&&_retHasDate(r)&&_frbLive(r); }).concat(_xferAdjList()); } // + 🔀 매출 이관한 출고의 계산 줄(보내는 곳 − · 받는 곳 + — v2.6.7 · 손익(_retPLList)에는 넣지 않음)
 // 손익에 들어가는 기록 (금액 반영 또는 재고 복귀)
-function _retPLList(){ return _retList().filter(function(r){ var a=+r.salesAdj, q=+r.restockQty; return !!r.client&&_retHasDate(r)&&((isFinite(a)&&a!==0)||(isFinite(q)&&q>0)); }); }
+function _retPLList(){ return _retList().filter(function(r){ var a=+r.salesAdj, q=+r.restockQty; return !!r.client&&_frbLive(r)&&_retHasDate(r)&&((isFinite(a)&&a!==0)||(isFinite(q)&&q>0)); }); }
+// ════ 🚛 운반비 청구 (v2.6.9) ════
+//  출고 때 낸 운반비(용차비)를 거래처에 그대로 청구 — 출고 창·출고 수정 창의 [거래처에 청구] 체크, 매출원장의 [🚛 운반비 청구](한 달치 모아서)
+//  기록: returns 의 매출가감 한 줄에 frOut(출고번호)·frPaid(청구할 때의 낸 운반비)를 달아 둠 → 금액은 매출 가감과 같은 길로 매출원장·수금·세금계산서 준비·손익에 들어감
+//  그 출고가 없어지면(출고취소) 금액에 넣지 않고, 출고를 되살리면 다시 들어감 (기록은 남음 — [🚛 운반비 청구] 창에 '출고 없음'으로 보임)
+var _frbLiveC={v:-1,set:null};
+function _frbLiveSet(){ if(_frbLiveC.v!==_dataVersion||!_frbLiveC.set){ var s={}; _recList('deliveries').forEach(function(d){ if(d&&d.outNo) s[d.outNo]=1; }); _frbLiveC={v:_dataVersion,set:s}; } return _frbLiveC.set; }
+function _frbLive(r){ return !(r&&r.frOut)||!!_frbLiveSet()[r.frOut]; }
+// 출고번호별 낸 운반비 {outNo,client,date,freight,qty,products[]}
+function _frbPaidMap(){
+  var I=getIdx(), m={};
+  _recList('deliveries').forEach(function(d){
+    if(!d||!d.outNo) return; var cp=_dCP(d,I), g=m[d.outNo];
+    if(!g) g=m[d.outNo]={outNo:d.outNo,client:cp.c,date:String(d.date||'').slice(0,10),freight:0,qty:0,products:[]};
+    g.freight+=Math.max(0,Math.round(+d.freight||0)); g.qty+=(+d.qty||0); if(cp.p&&g.products.indexOf(cp.p)===-1) g.products.push(cp.p);
+  });
+  return m;
+}
+function _frbBillMap(){ var m={}; _retList().forEach(function(r){ if(r&&r.frOut&&!m[r.frOut]) m[r.frOut]=r; }); return m; }
+// 상태: none 미청구 · ok 청구함 · diff 청구한 뒤 낸 운반비·출고일·거래처가 바뀜 · gone 출고 없음
+function _frbState(g,b){
+  if(!b) return 'none';
+  if(!g) return 'gone';
+  if(g.freight<=0||+b.frPaid!==g.freight||String(b.date||'')!==g.date||canonClient(b.client)!==canonClient(g.client)) return 'diff';
+  return 'ok';
+}
+// 이 거래처에 운반비를 청구해 왔는지 — 운반비를 낸 가장 최근 출고를 청구했으면 출고 창의 체크를 미리 켬
+function _frbClientDefault(client){
+  try{
+    var cn=canonClient(client), paid=_frbPaidMap(), bills=_frbBillMap(), last=null;
+    Object.keys(paid).forEach(function(no){ var g=paid[no]; if(g.freight>0&&canonClient(g.client)===cn&&(!last||g.date>last.date||(g.date===last.date&&no>last.outNo))) last=g; });
+    return !!(last&&bills[last.outNo]);
+  }catch(e){ return false; }
+}
+// want: {출고번호: true 청구 | false 청구 안 함} → 청구 기록을 만들고·맞추고·지움. 결과 {made,upd,del,amt,skip[]} (저장 실패면 null)
+//  청구액 = 낸 운반비 그대로 (공급가 · 부가세 별도). 낸 운반비가 그대로인데 청구액만 직접 고쳐 둔 것은 건드리지 않음
+function _frbApply(want){
+  var paid=_frbPaidMap(), list=loadData('returns'), res={made:0,upd:0,del:0,amt:0,skip:[]}, now=Date.now(), n=0, changed=false;
+  if(!Array.isArray(list)) list=[];
+  Object.keys(want||{}).forEach(function(no){
+    var g=paid[no], idx=list.findIndex(function(r){ return r&&r.frOut===no; }), b=idx>=0?list[idx]:null;
+    if(want[no]){
+      if(!g) return; // 출고 없음 — 그대로 둠 (금액에는 들어가지 않음)
+      if(g.freight<=0){ if(b){ if(isMonthClosed(b.date)){ res.skip.push(no+' (마감한 달)'); return; } list.splice(idx,1); res.del++; changed=true; } return; }
+      if(!/^\d{4}-\d{2}-\d{2}$/.test(g.date)||!g.client){ res.skip.push(no+' (출고일·거래처 없음)'); return; }
+      if(!b){
+        if(isMonthClosed(g.date)){ res.skip.push(no+' (마감한 달)'); return; }
+        list.push({id:'RET'+now+'F'+(n++),createdAt:new Date().toISOString(),type:'매출가감',date:g.date,client:g.client,product:'운반비',qty:0,reason:'기타',handler:'',note:'출고 '+no+' 운반비 청구',restockQty:0,salesAdj:g.freight,frOut:no,frPaid:g.freight});
+        res.made++; res.amt+=g.freight; changed=true;
+      } else {
+        var amt=(+b.frPaid===g.freight&&+b.salesAdj)?+b.salesAdj:g.freight;
+        if(+b.salesAdj!==amt||String(b.date||'')!==g.date||canonClient(b.client)!==canonClient(g.client)||+b.frPaid!==g.freight){
+          if(isMonthClosed(g.date)||isMonthClosed(b.date)){ res.skip.push(no+' (마감한 달)'); return; }
+          list[idx]=Object.assign({},b,{date:g.date,client:(canonClient(b.client)===canonClient(g.client))?b.client:g.client,salesAdj:amt,frPaid:g.freight});
+          res.upd++; res.amt+=amt; changed=true;
+        }
+      }
+    } else if(b){
+      if(g&&isMonthClosed(b.date)){ res.skip.push(no+' (마감한 달)'); return; }
+      list.splice(idx,1); res.del++; changed=true;
+    }
+  });
+  if(changed&&saveData('returns',list)===false) return null;
+  return res;
+}
+// 매출원장 [🚛 운반비 청구] 단추의 ⚠ 표시 — 청구한 뒤 운반비·출고일이 바뀐 건
+function _frbBadge(){
+  try{
+    var btn=document.getElementById('frb_btn'); if(!btn) return;
+    var paid=_frbPaidMap(), bills=_frbBillMap(), n=0;
+    Object.keys(bills).forEach(function(no){ if(_frbState(paid[no],bills[no])==='diff') n++; });
+    btn.textContent='🚛 운반비 청구'+(n?' ⚠'+n:'');
+  }catch(e){}
+}
+// ── 한 달치 모아서 청구하는 창 ──
+var _frbUi={ym:'',client:''};
+function openFreightBill(ym){
+  if(typeof fbCanWrite==='function'&&!fbCanWrite()&&fbUserId){ alert('🔒 읽기 전용 권한입니다.'); return; }
+  _frbUi.ym=/^\d{4}-\d{2}$/.test(String(ym||''))?ym:(_frbUi.ym||today().slice(0,7)); _frbUi.client='';
+  var old=document.getElementById('frb_overlay'); if(old) old.remove();
+  var ov=document.createElement('div'); ov.id='frb_overlay'; ov.className='dyn-overlay';
+  ov.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:9999;display:flex;align-items:center;justify-content:center;padding:8px';
+  ov.innerHTML='<div style="background:#fff;border-radius:12px;padding:18px 18px 14px;width:100%;max-width:860px;max-height:92vh;display:flex;flex-direction:column;box-shadow:0 8px 32px rgba(0,0,0,0.3)">'
+    +'<div style="font-size:15px;font-weight:700;color:#E65100;margin-bottom:4px">🚛 운반비 청구</div>'
+    +'<div style="font-size:11px;color:#666;margin-bottom:10px;line-height:1.5">출고 때 적은 운반비(낸 용차비)를 그 금액 그대로 거래처에 청구합니다 (공급가 — 부가세는 세금계산서에서 따로 붙음). 청구하면 그 출고의 거래명세표에 「운반비」 줄이 나오고, 매출원장·수금·세금계산서 준비에 들어갑니다.</div>'
+    +'<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px">'
+      +'<input type="month" id="frb_ym" value="'+_ddEsc(_frbUi.ym)+'" style="padding:6px 8px;border:1px solid #D0D8E4;border-radius:6px;font-size:13px">'
+      +'<select id="frb_client" style="padding:7px 8px;border:1px solid #D0D8E4;border-radius:6px;font-size:13px;max-width:60vw"></select>'
+      +'<span id="frb_sum" style="font-size:11px;color:#555"></span>'
+    +'</div>'
+    +'<div id="frb_body" style="flex:1;min-height:120px;overflow:auto;border:1px solid #EEE;border-radius:8px"></div>'
+    +'<div style="display:flex;justify-content:space-between;gap:8px;margin-top:12px;flex-wrap:wrap">'
+      +'<button id="frb_unbill" style="padding:10px 14px;background:#fff;color:#C62828;border:1px solid #EF9A9A;border-radius:6px;font-size:12px;font-weight:700;cursor:pointer">체크한 것 청구 취소</button>'
+      +'<div style="display:flex;gap:8px"><button id="frb_close" style="padding:10px 18px;background:#888;color:#fff;border:none;border-radius:6px;font-size:12px;cursor:pointer">닫기</button>'
+      +'<button id="frb_bill" style="padding:10px 18px;background:#E65100;color:#fff;border:none;border-radius:6px;font-size:13px;font-weight:700;cursor:pointer">✅ 체크한 것 청구</button></div>'
+    +'</div></div>';
+  document.body.appendChild(ov);
+  var close=function(){ try{ ov.remove(); }catch(e){} try{ _frbBadge(); }catch(e){} };
+  ov.querySelector('#frb_close').onclick=close;
+  ov.addEventListener('keydown',function(e){ if(e.key==='Escape') close(); });
+  ov.querySelector('#frb_ym').onchange=function(){ if(/^\d{4}-\d{2}$/.test(this.value)){ _frbUi.ym=this.value; _frbUi.client=''; _frbRender(); } };
+  ov.querySelector('#frb_client').onchange=function(){ _frbUi.client=this.value; _frbRender(); };
+  ov.querySelector('#frb_bill').onclick=function(){ _frbRun(true); };
+  ov.querySelector('#frb_unbill').onclick=function(){ _frbRun(false); };
+  _frbRender();
+}
+function _frbRows(){
+  var ym=_frbUi.ym, paid=_frbPaidMap(), bills=_frbBillMap(), rows=[], seen={};
+  Object.keys(paid).forEach(function(no){ var g=paid[no], b=bills[no]||null; if(g.date.slice(0,7)!==ym&&!(b&&String(b.date||'').slice(0,7)===ym)) return; if(g.freight<=0&&!b) return; seen[no]=1; rows.push({no:no,g:g,b:b,st:_frbState(g,b),client:g.client,date:g.date}); });
+  Object.keys(bills).forEach(function(no){ var b=bills[no]; if(seen[no]||paid[no]||String(b.date||'').slice(0,7)!==ym) return; rows.push({no:no,g:null,b:b,st:'gone',client:b.client||'',date:String(b.date||'')}); });
+  rows.sort(function(a,b){ return a.date<b.date?-1:a.date>b.date?1:(a.no<b.no?-1:1); });
+  return rows;
+}
+function _frbRender(){
+  var ov=document.getElementById('frb_overlay'); if(!ov) return;
+  var all=_frbRows(), E=_ddEsc, names=[], cn=_frbUi.client;
+  all.forEach(function(r){ var c=canonClient(r.client); if(!names.some(function(x){ return x.c===c; })) names.push({c:c,name:r.client}); });
+  names.sort(function(a,b){ return a.name<b.name?-1:1; });
+  var sel=ov.querySelector('#frb_client');
+  sel.innerHTML='<option value="">전체 거래처</option>'+names.map(function(x){ return '<option value="'+E(x.c)+'"'+(x.c===cn?' selected':'')+'>'+E(x.name)+'</option>'; }).join('');
+  var rows=cn?all.filter(function(r){ return canonClient(r.client)===cn; }):all;
+  var tPaid=0,tBill=0,tNone=0; rows.forEach(function(r){ var f=r.g?r.g.freight:0; tPaid+=f; if(r.b&&r.g) tBill+=(+r.b.salesAdj||0); if(!r.b) tNone+=f; });
+  ov.querySelector('#frb_sum').innerHTML='낸 운반비 <b>'+tPaid.toLocaleString()+'</b>원 · 청구 <b style="color:#1B5E20">'+tBill.toLocaleString()+'</b>원 · 미청구 <b style="color:#C62828">'+tNone.toLocaleString()+'</b>원';
+  var body=ov.querySelector('#frb_body');
+  if(!rows.length){ body.innerHTML='<div style="padding:28px 12px;text-align:center;color:#999;font-size:12px">이 달에 운반비를 적은 출고가 없습니다.<br>운반비는 납기관리의 🚚 출고 창(또는 ✏️ 출고 수정)에서 적습니다.</div>'; return; }
+  var hd='display:flex;align-items:center;gap:10px;padding:8px 10px;', cb='width:20px;height:20px;flex-shrink:0;accent-color:#E65100';
+  body.innerHTML='<div style="'+hd+'position:sticky;top:0;background:#E65100;color:#fff;font-size:11px;font-weight:700"><input type="checkbox" id="frb_all" title="미청구·⚠ 표시를 모두 고르기" style="'+cb+'"><span style="flex:1">출고일 · 거래처 · 출고번호</span><span>낸 운반비 · 청구</span></div>'
+    +rows.map(function(r){
+      var f=r.g?r.g.freight:0, a=r.b?(+r.b.salesAdj||0):0, lock=isMonthClosed(r.date), st;
+      if(r.st==='none') st='<span style="color:#C62828;font-weight:700">미청구</span>';
+      else if(r.st==='ok') st='<span style="color:#1B5E20;font-weight:700">✅ '+a.toLocaleString()+'원 청구</span>'+(a!==f?' <span style="font-size:10px;color:#888">(직접 고친 금액)</span>':'');
+      else if(r.st==='gone') st='<span style="color:#888">출고 없음 — 금액에 안 들어감 ('+a.toLocaleString()+'원)</span>';
+      else st='<span style="color:#E65100;font-weight:700">⚠ '+a.toLocaleString()+'원 청구됨</span><div style="font-size:10px;color:#888">'+(f<=0?'낸 운반비가 0 이 됨':(+r.b.frPaid!==f?'낸 운반비가 바뀜':'출고일·거래처가 바뀜'))+' — 체크하고 [청구]</div>';
+      var items=r.g?(r.g.products.slice(0,2).join(', ')+(r.g.products.length>2?' 외 '+(r.g.products.length-2):'')):'';
+      return '<label style="'+hd+'border-bottom:1px solid #EEE;font-size:12px;cursor:pointer">'
+        +(lock?'<span style="width:20px;text-align:center;flex-shrink:0" title="마감한 달">🔒</span>':'<input type="checkbox" class="frb_chk" data-no="'+E(r.no)+'" data-st="'+r.st+'" style="'+cb+'">')
+        +'<span style="flex:1;min-width:0"><span style="font-size:11px;color:#666">'+E(r.date.slice(5))+'</span> <b style="color:#1F4E79">'+E(r.client)+'</b><div style="font-size:10px;color:#888;word-break:break-all">'+E(r.no)+(items?' · '+E(items):'')+'</div></span>'
+        +'<span style="text-align:right;flex-shrink:0;max-width:52%"><b>'+f.toLocaleString()+'원</b><div style="font-size:11px">'+st+'</div></span></label>';
+    }).join('');
+  var allChk=body.querySelector('#frb_all');
+  if(allChk) allChk.onchange=function(){ var on=this.checked; Array.prototype.forEach.call(body.querySelectorAll('.frb_chk'),function(c){ var s=c.getAttribute('data-st'); c.checked=on&&(s==='none'||s==='diff'); }); };
+}
+function _frbRun(bill){
+  var ov=document.getElementById('frb_overlay'); if(!ov) return;
+  var picks=Array.prototype.filter.call(ov.querySelectorAll('.frb_chk'),function(c){ return c.checked; }).map(function(c){ return {no:c.getAttribute('data-no'),st:c.getAttribute('data-st')}; });
+  if(bill) picks=picks.filter(function(p){ return p.st==='none'||p.st==='diff'; }); else picks=picks.filter(function(p){ return p.st!=='none'; });
+  if(!picks.length){ alert(bill?'청구할 출고를 체크해 주세요 (미청구 · ⚠ 표시).':'청구를 취소할 출고를 체크해 주세요 (이미 청구한 것).'); return; }
+  var paid=_frbPaidMap(), bills=_frbBillMap(), want={}, pairs=[], tot=0;
+  picks.forEach(function(p){ want[p.no]=bill; var g=paid[p.no], b=bills[p.no]; if(g){ pairs.push({client:g.client,date:g.date}); if(bill) tot+=g.freight; } if(b){ pairs.push({client:b.client,date:b.date}); if(!bill&&g) tot+=(+b.salesAdj||0); } });
+  if(!bill&&!confirm('체크한 '+picks.length+'건의 운반비 청구를 취소할까요?\n\n매출·미수금에서 '+tot.toLocaleString()+'원(부가세 별도)이 빠지고, 거래명세표의 「운반비」 줄도 없어집니다.')) return;
+  if(!issuedInvoiceConfirm(pairs,bill?'운반비를 청구하면':'운반비 청구를 취소하면')) return;
+  var res=_frbApply(want); if(!res) return;
+  try{ renderAll(); }catch(e){}
+  try{ var _lt=document.getElementById('tab_ledger'); if(_lt&&_lt.style.display!=='none') renderLedger(); }catch(e){}
+  _frbRender();
+  var msg=bill?('🚛 운반비 청구 '+(res.made+res.upd)+'건 · '+res.amt.toLocaleString()+'원 (부가세 별도)'):('🚛 운반비 청구 취소 '+res.del+'건');
+  if(res.skip.length) msg+=' · 못 한 것: '+res.skip.join(', ');
+  try{ showInfoToast(msg,res.skip.length?'#E65100':'#2E7D32'); }catch(e){}
+}
 function _retAdjLabel(r){
   if(!r) return '';
   if(r.xfer) return _xferLabel(r); // 🔀 매출 이관 (v2.6.7)
+  if(r.frOut) return '🚛 운반비 청구 ('+r.frOut+')'; // v2.6.9
   if(r.type==='매출가감') return '± 매출 가감: '+(r.product||'')+(r.reason&&r.reason!==r.product?' ('+r.reason+')':'');
   var a=+r.salesAdj||0;
   return '↩️ '+(r.type||'반품')+(a?' 차감':' 재고 복귀')+': '+(r.product||'')+' '+(+r.qty||0).toLocaleString()+'매';
@@ -26763,7 +27000,7 @@ function renderReturns(){
   var totalReturn=list.filter(function(r){return r.type==='반품';}).reduce(function(s,r){return s+(+(r.qty||0));},0);
   var totalDefect=list.filter(function(r){return r.type==='불량';}).reduce(function(s,r){return s+(+(r.qty||0));},0);
   var thisMonth=list.filter(function(r){ return String(r.date||'').startsWith(ym); }).length;
-  var monthAdj=list.filter(function(r){ return String(r.date||'').startsWith(ym); }).reduce(function(s,r){ return s+(+r.salesAdj||0); },0);
+  var monthAdj=list.filter(function(r){ return String(r.date||'').startsWith(ym)&&_frbLive(r); }).reduce(function(s,r){ return s+(+r.salesAdj||0); },0);
   var el=document.getElementById('ret_summary');
   if(el) el.innerHTML='<span style="margin-right:16px">↩️ 반품 누계: <b>'+totalReturn.toLocaleString()+'매</b></span><span style="margin-right:16px">⚠️ 불량 누계: <b>'+totalDefect.toLocaleString()+'매</b></span><span>이번달: <b>'+thisMonth+'건</b></span>'+(monthAdj?'<span style="margin-left:16px">이번달 매출 가감: <b style="color:'+(monthAdj<0?'#C62828':'#1B5E20')+'">'+monthAdj.toLocaleString()+'원</b></span>':'');
 
@@ -26777,7 +27014,7 @@ function renderReturns(){
       var typeBadge=r.type==='반품'?'<span class="ret-type-badge return">반품</span>':(r.type==='매출가감'?'<span class="ret-type-badge" style="background:#FFF3E0;color:#E65100">매출가감</span>':'<span class="ret-type-badge defect">불량</span>');
       var bg=i%2===0?'#fff':'#F8F9FA';
       var td='padding:7px 8px;border-bottom:1px solid #EEE;';
-      var rq=+r.restockQty||0, adj=+r.salesAdj||0, key=r._id||r.id||'';
+      var rq=+r.restockQty||0, adj=_frbLive(r)?(+r.salesAdj||0):0, key=r._id||r.id||''; // 출고가 없어진 운반비 청구는 금액 없음으로 (v2.6.9)
       var lock=adj&&isMonthClosed(String(r.date||'').slice(0,7)+'-01');
       return '<tr style="background:'+bg+'">'+
         '<td style="'+td+'text-align:center">'+typeBadge+'</td>'+
@@ -26992,7 +27229,7 @@ var HELP_TABS={
     b:[['+ 거래처 등록','client_new']]},
   tab_ledger:{t:'📊 매출원장',d:'출고·청구 개발비·반품 차감·매출 가감을 날짜순으로 보여 줍니다. 위 카드에 공급가액·부가세·합계(부가세는 공급가의 10% — 세금계산서를 끊지 않는 "계산서 X" 거래처는 0).',
     s:['기간([이번 달]·[지난달])과 거래처를 고릅니다.','합계를 확인하고 [📥 엑셀 다운로드](화면과 같은 줄).'],
-    m:['출고하지 않은 수주는 나오지 않습니다 — 납기관리에서 출고하세요.','운반비 청구·단가 조정·에누리는 [± 매출 가감 입력].','[🔀 매출 이관]: 납품은 A 거래처로 했는데 세금계산서·수금은 다른 거래처(B)로 해 달라고 할 때 씁니다 — A 거래처와 출고일 기간을 고르고, 넘길 출고를 체크(맨 위 칸 = 한 달치 모두)한 뒤 받을 거래처를 골라 [이관]. 수주·출고·재고·손익분석과 출고 건별 거래명세표는 A 그대로이고, 매출원장·세금계산서 준비·월 거래명세서·수금관리(미수금)·거래처 원장만 B로 잡힙니다. 매출원장에는 A 에 "🔀 매출 이관 → B"(−), B 에 "🔀 매출 이관 ← A 납품분"(+) 줄이 생기고 그 출고 줄에 "🔀 B" 표시가 붙습니다.','이관한 출고의 수량·단가를 고치면 이관한 금액도 함께 바뀌고, 출고를 취소하면 이관도 없어집니다. 되돌리려면 같은 창에서 그 출고를 체크하고 [이관 취소](다른 거래처를 골라 다시 [이관]하면 받는 곳만 바뀜). 마감한 달(🔒)은 마감을 취소해야 바꿀 수 있고, 세금계산서를 [발행완료]한 달은 한 번 확인합니다. 이미 받은 수금은 옮기지 않습니다 — 받는 거래처에서 받은 돈이면 수금관리에서 그 거래처로 다시 넣으세요. 개발비·반품 차감·매출 가감 줄은 넘기지 않습니다(납품한 거래처 그대로).'],
+    m:['출고하지 않은 수주는 나오지 않습니다 — 납기관리에서 출고하세요.','운반비 청구는 [🚛 운반비 청구](출고 창의 「거래처에 청구」 체크도 같음) · 단가 조정·에누리는 [± 매출 가감 입력].','[🔀 매출 이관]: 납품은 A 거래처로 했는데 세금계산서·수금은 다른 거래처(B)로 해 달라고 할 때 씁니다 — A 거래처와 출고일 기간을 고르고, 넘길 출고를 체크(맨 위 칸 = 한 달치 모두)한 뒤 받을 거래처를 골라 [이관]. 수주·출고·재고·손익분석과 출고 건별 거래명세표는 A 그대로이고, 매출원장·세금계산서 준비·월 거래명세서·수금관리(미수금)·거래처 원장만 B로 잡힙니다. 매출원장에는 A 에 "🔀 매출 이관 → B"(−), B 에 "🔀 매출 이관 ← A 납품분"(+) 줄이 생기고 그 출고 줄에 "🔀 B" 표시가 붙습니다.','이관한 출고의 수량·단가를 고치면 이관한 금액도 함께 바뀌고, 출고를 취소하면 이관도 없어집니다. 되돌리려면 같은 창에서 그 출고를 체크하고 [이관 취소](다른 거래처를 골라 다시 [이관]하면 받는 곳만 바뀜). 마감한 달(🔒)은 마감을 취소해야 바꿀 수 있고, 세금계산서를 [발행완료]한 달은 한 번 확인합니다. 이미 받은 수금은 옮기지 않습니다 — 받는 거래처에서 받은 돈이면 수금관리에서 그 거래처로 다시 넣으세요. 개발비·반품 차감·매출 가감 줄은 넘기지 않습니다(납품한 거래처 그대로).'],
     b:[['🔀 매출 이관','salesxfer'],['± 매출 가감 입력','salesadj']]},
   tab_purledger:{t:'📋 매입원장',d:'입고된 것의 매입 금액(입고일·발주처·매입단가)을 보여 줍니다.',
     s:['기간·발주처를 고르고 합계를 확인 → [📥 엑셀 다운로드].','[🧾 매입 세금계산서 대조]: 홈택스 → 전자(세금)계산서 목록조회(매입) 엑셀을 올리면 발주처·달마다 계산서 금액과 매입원장이 맞는지(⚠️ 차이·❗ 계산서 없음·❓ 원장에 없음) 보여 줍니다.','[📥 세금계산서로 과거 매입]: 앱을 쓰기 전 달의 매입은 같은 홈택스 매입 목록을 올려 계산서 한 장을 발주처·달의 매입 금액으로 넣습니다(입고·재고 없이 금액만 — 매입원장·손익·부가세 자료에 "🧾 세금계산서" 줄로). 차량·컨테이너·기장료처럼 상품 매입이 아닌 줄은 체크를 풀고 넣으세요.'],
@@ -27060,7 +27297,7 @@ var HELP_FIX=[
   {k:'relogin',t:'로그인 화면에 "로그인 유지 기한이 지나…" · "접속을 끊었습니다"가 떠요',s:['👥 팀 창의 "로그인 유지 기한"(기본 30일)이 지났거나 소유자·관리자가 그 기기의 [접속 끊기]를 누른 것입니다 — 그냥 다시 로그인하면 됩니다. 자료는 그대로이고 올라가지 않았던 변경도 이어서 올라갑니다.','기한이 번거로우면 소유자가 👥 팀 창에서 "없음"으로 바꿀 수 있습니다.'],b:[['👥 팀·로그인','team']]}
 ];
 // 이번 판에서 바뀐 점 (README ⑩ v2.5.0 간추림)
-var H_VER_NOTES=['부가세는 모든 화면이 같은 기준입니다(공급가의 10% — v2.6.5부터 「세금계산서 발행 대상」 체크를 끈 거래처는 부가세 없음).','출고·입고 때 단가를 그 기록에 남겨, 제품 단가를 바꿔도 지난 금액은 그대로입니다. 출고 창에 줄마다 단가 칸(특가·샘플).','거래처명·품명을 바꿔도 지난 기록은 옛 이름, 금액·미수금은 이어서 계산됩니다.','마감 잠금은 그 거래의 날짜 기준 — 지난달 수주의 남은 수량은 이번 달 날짜로 처리. 마감 뒤 달라지면 ⚠️.','출고취소는 그 줄의 출고 한 번만 · [✂️ 잔량 마감] · 재고에서 출고 · 재고용 발주.','수금관리는 거래처 잔액 기준 · ⚡ 오래된 미수 달부터 자동 배분 · 📒 거래처 원장 · 반품·매출 가감이 금액에 반영.','엑셀 업로드 전 확인 창·[↩ 이번 업로드 되돌리기] · 데이터 검진 항목 추가 · 팀 초대는 [참여하기]로 · 비밀키는 백업에 안 들어감.','폰: 목록이 카드로 · "오늘·내일 출고" 카드 · 처리 결과는 초록 안내 · 화면마다 ❓ 도움말 · 진단 보고서 · 직인·로고 · PDF로 저장.','🏦 은행 거래내역 파일로 수금 한 번에 넣기 · 🧾 홈택스 매입 세금계산서 대조 · 📊 부가세 신고 자료 · 📋 견적→수주 · 🔁 최근 수주 · 📄 거래처별 단가표.','보안: 앱 잠금(PIN)·편집자는 복원·마감·대량 삭제 불가·복원 전 클라우드 보관 확인·같은 번호 수주가 들어오면 바로 안내. (Firebase 규칙을 다시 붙여 넣어야 완성 — README ⓪)','목록 머리글을 누르면 정렬 · 우클릭으로 열 숨기기 · 열 폭 끌기(PC, 이 기기에 기억) · 폰에서 개발비·거래처별 손익도 카드.','수주 창에 "단가(이번 수주)" 칸 — 견적 단가가 그 수주의 출고 단가로 · 🧾 홈택스 매출 발행 목록 대조로 [발행완료] 한 번에 · 마감 확인창에 그 달 합계 대조·검진 건수 · 📊 부가세 자료에 💳 카드 매입 · 머리줄 "📴 오프라인 · 안 올라간 변경 n건".','📂 복원 전 "무엇이 달라지는지" 미리보기 · [🔍 백업 파일 검사] · 주 1회 백업 파일 자동 다운로드(PC) 기본 켬 · 홈에 "마지막 파일 백업 n일 전".','👥 팀 창: 직원 화면에서 매입단가·원가·손익 가리기(화면에서만) · 로그인 유지 기한(기본 30일) · 기기 [접속 끊기] · 뷰어에게는 선택 체크칸도 숨김.','v2.5.1: 재고시트 [📐](실사 수량으로 재고 맞추기 — 매입원장·손익은 그대로) · 입고 [수량 수정]에서 입고일 변경 · 수주관리 상태 필터에 🚚 미완료 / ✅ 완료(이 기기에 기억) · 제품마스터 매입단가를 바꿀 때 이미 입고한 건(열린 달)에도 소급할지 묻기.','v2.5.2: 거래처 수금조건에 마감후 30일·40일·45일 추가 (수금예정일 = 그 달 말일 + N일).','v2.5.3: 손익분석 🏠 월 고정비(월세·차량 등) → 홈·손익분석·차트·목표의 영업이익이 고정비까지 뺀 값으로 · 수주 창·제품마스터 창에 마진 표시, 5% 이하면 ⚠️(저장 뒤 빨간 안내) · 홈 💵 자금 흐름 카드(이달·다음달 받을 돈·줄 돈·고정비·차이, 매입 결제조건).','v2.5.4: 🧷 공용 품목 — 스트레치필름·밴딩끈처럼 모든 거래처에 파는 품목을 제품마스터에 한 번만 등록(단위 박스·롤 등 · 거래처별 단가 · 재고 하나) · 수주 창 품명 목록에 [공용] · 재고용 발주에 "(공용)" · 거래명세표·발주서·수주 목록에 단위 표시 · [공용으로 묶기].','v2.5.5: 📥 세금계산서로 과거 자료 넣기 — 홈택스 전자세금계산서 목록(매출·매입) 엑셀로 앱을 쓰기 전 달의 매출·매입을 거래처·월별 금액으로(수금관리·거래처 원장·매출원장·매입원장·손익·세금계산서 준비·부가세 자료에 "🧾 세금계산서" 줄) · 수금 목록 엑셀(거래처·청구연월·수금일·금액)로 그 달 수금 · 같은 승인번호·은행원문은 두 번 안 들어감 · [↩ 되돌리기].','v2.5.6: 수금관리 위쪽 표가 "📅 받을 돈 — 언제 받나"(달별)로 — 거래처마다 늦은 돈 · 이달(남은 날) · 다음 달 · … 칸에 "9월분 · 11/09"처럼 어느 달 매출을 언제 받는지 표시 · [⏱ 늦은 일수]로 예전 표 전환(기기에 기억).','v2.5.7: 엑셀 다운로드가 전부 진짜 엑셀 파일(.xlsx)로 — 매출원장·매입원장·손익분석·거래처 원장·부가세 매출처별/매입처별·세금계산서 대조표(예전엔 CSV 라 폰·일부 PC 에서 안 열리거나 글자가 깨졌음). 숫자 칸은 숫자(1,000 단위 표시)라 엑셀에서 바로 합계가 됩니다. 엑셀 라이브러리를 못 불러온 상태(오프라인 첫 실행)면 예전처럼 CSV 로 받고 안내가 뜹니다.','v2.5.8: 수주관리·발주관리·입고관리·납기관리 검색칸 옆에 기간(시작~끝) — 수주일자·발주일·입고일·납기일 기준, [이번 달]·[지난 달]·[최근 30일]·[전체] 버튼, 고른 기간은 기기에 기억. 기간·검색·상태가 걸려 있으면 [📥 엑셀 다운]은 보이는 줄만(파일 이름 끝에 기간). 전체 검색·데이터 검진·QR 로 찾아갈 때는 기간을 전체로 풀어 줌.','v2.5.9: 단가계산기 가공비(㎡당)를 "📋 골형태별 단조율 · 가공비"의 [✏️ 가공비]에서 바꿀 수 있음 — 단골(SW: A·B·E골)·이중골(DW: BA·BB·EB골) 따로, 기본 110·130원, 저장하면 ㎡ 단가·매당 원가·원지 인상 영향표에 바로 반영되고 다른 기기에도 함께. 오른쪽 아래 🤖 AI 도우미(외부 API 호출)는 뺐고 이 기기에 저장돼 있던 API 키는 지움.','v2.6.0: 📋 붙여넣기로 수주 입력 — 수주관리 [📋 붙여넣기 입력](수주 창에도 버튼): 카톡·문자 내용, 엑셀 발주서의 셀, PDF 발주서 글자를 붙여 넣으면 거래처(상호·관리상호)·수주일(발주일)·줄마다 품명(제품마스터와 맞춤)·수량(매·장·개, 3P는 1P 수량으로)·납기일(11월 10일·11/10)을 알아내어 미리보기 → [수주로 넣기]로 수주 창에 차례로 채워 자동 저장(한 건씩 확인도 됨). 수량 없는 줄은 최근 수주 수량, 한 번 골라 준 품명·거래처는 기억. 사진은 안 됨.','v2.6.1: 붙여넣기 창에 [📎 PDF·사진 파일] — 발주서 PDF(글자가 든 것)는 바로, 카톡으로 온 발주서 사진·캡처는 기기 안에서 글자를 읽어(실험 · 외부 API 없음 · 처음 한 번 한글 인식 파일 약 1MB 내려받음 · 폰에서 10~30초) 글 칸에 넣고 인식. 폰에서는 [📷 사진 찍기], PC 에서는 그림 붙여넣기(Ctrl+V)·끌어다 놓기도 됨. 잘못 읽힌 글자(햄썸마크 ≈ 햅썹마크 · 2.000 → 2,000)는 닮은 품명으로 맞추고 "확인" 표시.','v2.6.2: 💰 수금관리가 "받았음 체크" 한 표로 — 거래처마다 "몇 월분 · 금액 · 받을 날 · 며칠 늦음"을 한 줄씩, 돈이 오면 [✔ 받았음] → 받은 날·금액(남은 돈이 채워져 있음) 확인 → 저장. 적게 오면 나머지는 미수로, 많이 오면 오래된 달부터 나눠 넣음. 방금 넣은 것은 [취소]. 위에는 늦은 돈 · 이달 안에 받을 돈 · 전체 받을 돈 세 칸만. 예전 표(달별·늦은 일수·연령·청구수금 내역·수정/삭제)는 [⚙ 자세히]로. 수금은 이제 마감과 상관없이 넣고 고칠 수 있음(마감은 출고·입고만 잠금).','v2.6.3: 💰 수금관리 미수 표가 엑셀처럼 — 거래처 한 줄에 최근 네 달 칸(지금이 11월이면 7·8·9·10월), 칸에는 못 받은 돈만(다 받은 달은 빈 칸), 그보다 오래된 것은 "○월 이전" 한 칸에 합침. 빨강 = 안 들어온 돈(받을 날 지남) · 초록 = 받을 돈(이달 안) · 검정 = 기간이 남은 돈. 칸을 누르면 그 줄 아래에 받았음 창(합친 칸은 달마다 따로). [⬇ 엑셀로 받기] · 예전 줄 모양은 [≡ 줄로 보기]. 마감 안내문에 남아 있던 "수금도 막힘" 문구와, 과거 자료만 있는 달의 마감 대조가 "다름"으로 나오던 것도 바로잡음.','v2.6.4: 💰 수금관리 [⚙ 자세히 보기]에서 "📅 받을 돈 — 언제 받나"(달별 · 늦은 일수) 표와 "📊 청구월 기준 연령" 표를 없앰 — 미수 표가 같은 내용을 보여 줌. [자세히 보기]에는 📋 청구·수금 내역(수금 수정/삭제)과 기본 결제조건만 남음.','v2.6.5: 거래처등록에서 「세금계산서 발행 대상」 체크를 끈 거래처는 모든 화면에서 부가세 없이 공급가만 계산 — 거래명세표·매출원장·거래처 원장·수금관리(미수 표·청구·수금 내역·수금 창)·홈·여신·세금계산서 준비·견적서. 이름 옆에 "계산서 X". 계산서를 끊은 달(세금계산서 준비에서 발행완료)·세금계산서로 넣은 과거 자료는 세액 그대로. 매입(사 오는 쪽)은 그대로 10%.','v2.6.6: 🧊 3D로 접어 보기 — 제품마스터 목록의 [🧊3D] · 제품 창과 수주 입력 창의 인쇄사양서 · 단가계산기 전개도에서 품목을 접은 모습으로 봅니다(A-1형). 인쇄사양서 그림이 붙어 있으면 사양서 속 전개도를 찾아 디자인을 상자 겉면에 입힘 · 못 찾으면 모서리를 끌어 맞춤(기기에 기억) · 보기만 하는 기능이라 저장 자료는 그대로.','v2.6.7: 🔀 매출 이관 — 매출원장의 [🔀 매출 이관]에서 납품한 거래처(A)의 출고를 체크해 매출(세금계산서·미수금)만 다른 거래처(B)로 넘깁니다. 수주·출고·재고·손익분석은 A 그대로 · 매출원장·세금계산서 준비·월 거래명세서·수금관리·거래처 원장은 B로 · 출고를 고치면 금액이 따라오고 취소하면 이관도 없어짐 · 같은 창에서 [이관 취소] · 마감한 달은 잠김 · 이미 받은 수금은 옮기지 않음.','v2.6.8: 🧩 품목 구분 — 제품 등록 창 맨 위에서 [📦 골판지] · [🎨 칼라박스] · [🧷 부자재]를 누르면 그 구분의 칸만 나옵니다. 골판지는 그대로(단위 칸만 연결 자산 옆으로) · 칼라박스는 형태 · 1매 개수 · 공정 일곱 가지(원지·원단·인쇄·코팅·합지·톰슨·접착 — 체크한 공정만)의 사양을 적고, 매입처 한 곳으로 발주해 발주서에 공정별 사양이 찍힘 · 부자재는 예전의 공용 품목에 종류·규격을 더한 것 · 제품마스터 목록을 구분으로 걸러 봄 · 예전 판을 띄운 기기는 칼라박스를 골판지 칸으로 보여 주니 PC·폰 모두 올린 뒤에 등록.'];
+var H_VER_NOTES=['부가세는 모든 화면이 같은 기준입니다(공급가의 10% — v2.6.5부터 「세금계산서 발행 대상」 체크를 끈 거래처는 부가세 없음).','출고·입고 때 단가를 그 기록에 남겨, 제품 단가를 바꿔도 지난 금액은 그대로입니다. 출고 창에 줄마다 단가 칸(특가·샘플).','거래처명·품명을 바꿔도 지난 기록은 옛 이름, 금액·미수금은 이어서 계산됩니다.','마감 잠금은 그 거래의 날짜 기준 — 지난달 수주의 남은 수량은 이번 달 날짜로 처리. 마감 뒤 달라지면 ⚠️.','출고취소는 그 줄의 출고 한 번만 · [✂️ 잔량 마감] · 재고에서 출고 · 재고용 발주.','수금관리는 거래처 잔액 기준 · ⚡ 오래된 미수 달부터 자동 배분 · 📒 거래처 원장 · 반품·매출 가감이 금액에 반영.','엑셀 업로드 전 확인 창·[↩ 이번 업로드 되돌리기] · 데이터 검진 항목 추가 · 팀 초대는 [참여하기]로 · 비밀키는 백업에 안 들어감.','폰: 목록이 카드로 · "오늘·내일 출고" 카드 · 처리 결과는 초록 안내 · 화면마다 ❓ 도움말 · 진단 보고서 · 직인·로고 · PDF로 저장.','🏦 은행 거래내역 파일로 수금 한 번에 넣기 · 🧾 홈택스 매입 세금계산서 대조 · 📊 부가세 신고 자료 · 📋 견적→수주 · 🔁 최근 수주 · 📄 거래처별 단가표.','보안: 앱 잠금(PIN)·편집자는 복원·마감·대량 삭제 불가·복원 전 클라우드 보관 확인·같은 번호 수주가 들어오면 바로 안내. (Firebase 규칙을 다시 붙여 넣어야 완성 — README ⓪)','목록 머리글을 누르면 정렬 · 우클릭으로 열 숨기기 · 열 폭 끌기(PC, 이 기기에 기억) · 폰에서 개발비·거래처별 손익도 카드.','수주 창에 "단가(이번 수주)" 칸 — 견적 단가가 그 수주의 출고 단가로 · 🧾 홈택스 매출 발행 목록 대조로 [발행완료] 한 번에 · 마감 확인창에 그 달 합계 대조·검진 건수 · 📊 부가세 자료에 💳 카드 매입 · 머리줄 "📴 오프라인 · 안 올라간 변경 n건".','📂 복원 전 "무엇이 달라지는지" 미리보기 · [🔍 백업 파일 검사] · 주 1회 백업 파일 자동 다운로드(PC) 기본 켬 · 홈에 "마지막 파일 백업 n일 전".','👥 팀 창: 직원 화면에서 매입단가·원가·손익 가리기(화면에서만) · 로그인 유지 기한(기본 30일) · 기기 [접속 끊기] · 뷰어에게는 선택 체크칸도 숨김.','v2.5.1: 재고시트 [📐](실사 수량으로 재고 맞추기 — 매입원장·손익은 그대로) · 입고 [수량 수정]에서 입고일 변경 · 수주관리 상태 필터에 🚚 미완료 / ✅ 완료(이 기기에 기억) · 제품마스터 매입단가를 바꿀 때 이미 입고한 건(열린 달)에도 소급할지 묻기.','v2.5.2: 거래처 수금조건에 마감후 30일·40일·45일 추가 (수금예정일 = 그 달 말일 + N일).','v2.5.3: 손익분석 🏠 월 고정비(월세·차량 등) → 홈·손익분석·차트·목표의 영업이익이 고정비까지 뺀 값으로 · 수주 창·제품마스터 창에 마진 표시, 5% 이하면 ⚠️(저장 뒤 빨간 안내) · 홈 💵 자금 흐름 카드(이달·다음달 받을 돈·줄 돈·고정비·차이, 매입 결제조건).','v2.5.4: 🧷 공용 품목 — 스트레치필름·밴딩끈처럼 모든 거래처에 파는 품목을 제품마스터에 한 번만 등록(단위 박스·롤 등 · 거래처별 단가 · 재고 하나) · 수주 창 품명 목록에 [공용] · 재고용 발주에 "(공용)" · 거래명세표·발주서·수주 목록에 단위 표시 · [공용으로 묶기].','v2.5.5: 📥 세금계산서로 과거 자료 넣기 — 홈택스 전자세금계산서 목록(매출·매입) 엑셀로 앱을 쓰기 전 달의 매출·매입을 거래처·월별 금액으로(수금관리·거래처 원장·매출원장·매입원장·손익·세금계산서 준비·부가세 자료에 "🧾 세금계산서" 줄) · 수금 목록 엑셀(거래처·청구연월·수금일·금액)로 그 달 수금 · 같은 승인번호·은행원문은 두 번 안 들어감 · [↩ 되돌리기].','v2.5.6: 수금관리 위쪽 표가 "📅 받을 돈 — 언제 받나"(달별)로 — 거래처마다 늦은 돈 · 이달(남은 날) · 다음 달 · … 칸에 "9월분 · 11/09"처럼 어느 달 매출을 언제 받는지 표시 · [⏱ 늦은 일수]로 예전 표 전환(기기에 기억).','v2.5.7: 엑셀 다운로드가 전부 진짜 엑셀 파일(.xlsx)로 — 매출원장·매입원장·손익분석·거래처 원장·부가세 매출처별/매입처별·세금계산서 대조표(예전엔 CSV 라 폰·일부 PC 에서 안 열리거나 글자가 깨졌음). 숫자 칸은 숫자(1,000 단위 표시)라 엑셀에서 바로 합계가 됩니다. 엑셀 라이브러리를 못 불러온 상태(오프라인 첫 실행)면 예전처럼 CSV 로 받고 안내가 뜹니다.','v2.5.8: 수주관리·발주관리·입고관리·납기관리 검색칸 옆에 기간(시작~끝) — 수주일자·발주일·입고일·납기일 기준, [이번 달]·[지난 달]·[최근 30일]·[전체] 버튼, 고른 기간은 기기에 기억. 기간·검색·상태가 걸려 있으면 [📥 엑셀 다운]은 보이는 줄만(파일 이름 끝에 기간). 전체 검색·데이터 검진·QR 로 찾아갈 때는 기간을 전체로 풀어 줌.','v2.5.9: 단가계산기 가공비(㎡당)를 "📋 골형태별 단조율 · 가공비"의 [✏️ 가공비]에서 바꿀 수 있음 — 단골(SW: A·B·E골)·이중골(DW: BA·BB·EB골) 따로, 기본 110·130원, 저장하면 ㎡ 단가·매당 원가·원지 인상 영향표에 바로 반영되고 다른 기기에도 함께. 오른쪽 아래 🤖 AI 도우미(외부 API 호출)는 뺐고 이 기기에 저장돼 있던 API 키는 지움.','v2.6.0: 📋 붙여넣기로 수주 입력 — 수주관리 [📋 붙여넣기 입력](수주 창에도 버튼): 카톡·문자 내용, 엑셀 발주서의 셀, PDF 발주서 글자를 붙여 넣으면 거래처(상호·관리상호)·수주일(발주일)·줄마다 품명(제품마스터와 맞춤)·수량(매·장·개, 3P는 1P 수량으로)·납기일(11월 10일·11/10)을 알아내어 미리보기 → [수주로 넣기]로 수주 창에 차례로 채워 자동 저장(한 건씩 확인도 됨). 수량 없는 줄은 최근 수주 수량, 한 번 골라 준 품명·거래처는 기억. 사진은 안 됨.','v2.6.1: 붙여넣기 창에 [📎 PDF·사진 파일] — 발주서 PDF(글자가 든 것)는 바로, 카톡으로 온 발주서 사진·캡처는 기기 안에서 글자를 읽어(실험 · 외부 API 없음 · 처음 한 번 한글 인식 파일 약 1MB 내려받음 · 폰에서 10~30초) 글 칸에 넣고 인식. 폰에서는 [📷 사진 찍기], PC 에서는 그림 붙여넣기(Ctrl+V)·끌어다 놓기도 됨. 잘못 읽힌 글자(햄썸마크 ≈ 햅썹마크 · 2.000 → 2,000)는 닮은 품명으로 맞추고 "확인" 표시.','v2.6.2: 💰 수금관리가 "받았음 체크" 한 표로 — 거래처마다 "몇 월분 · 금액 · 받을 날 · 며칠 늦음"을 한 줄씩, 돈이 오면 [✔ 받았음] → 받은 날·금액(남은 돈이 채워져 있음) 확인 → 저장. 적게 오면 나머지는 미수로, 많이 오면 오래된 달부터 나눠 넣음. 방금 넣은 것은 [취소]. 위에는 늦은 돈 · 이달 안에 받을 돈 · 전체 받을 돈 세 칸만. 예전 표(달별·늦은 일수·연령·청구수금 내역·수정/삭제)는 [⚙ 자세히]로. 수금은 이제 마감과 상관없이 넣고 고칠 수 있음(마감은 출고·입고만 잠금).','v2.6.3: 💰 수금관리 미수 표가 엑셀처럼 — 거래처 한 줄에 최근 네 달 칸(지금이 11월이면 7·8·9·10월), 칸에는 못 받은 돈만(다 받은 달은 빈 칸), 그보다 오래된 것은 "○월 이전" 한 칸에 합침. 빨강 = 안 들어온 돈(받을 날 지남) · 초록 = 받을 돈(이달 안) · 검정 = 기간이 남은 돈. 칸을 누르면 그 줄 아래에 받았음 창(합친 칸은 달마다 따로). [⬇ 엑셀로 받기] · 예전 줄 모양은 [≡ 줄로 보기]. 마감 안내문에 남아 있던 "수금도 막힘" 문구와, 과거 자료만 있는 달의 마감 대조가 "다름"으로 나오던 것도 바로잡음.','v2.6.4: 💰 수금관리 [⚙ 자세히 보기]에서 "📅 받을 돈 — 언제 받나"(달별 · 늦은 일수) 표와 "📊 청구월 기준 연령" 표를 없앰 — 미수 표가 같은 내용을 보여 줌. [자세히 보기]에는 📋 청구·수금 내역(수금 수정/삭제)과 기본 결제조건만 남음.','v2.6.5: 거래처등록에서 「세금계산서 발행 대상」 체크를 끈 거래처는 모든 화면에서 부가세 없이 공급가만 계산 — 거래명세표·매출원장·거래처 원장·수금관리(미수 표·청구·수금 내역·수금 창)·홈·여신·세금계산서 준비·견적서. 이름 옆에 "계산서 X". 계산서를 끊은 달(세금계산서 준비에서 발행완료)·세금계산서로 넣은 과거 자료는 세액 그대로. 매입(사 오는 쪽)은 그대로 10%.','v2.6.6: 🧊 3D로 접어 보기 — 제품마스터 목록의 [🧊3D] · 제품 창과 수주 입력 창의 인쇄사양서 · 단가계산기 전개도에서 품목을 접은 모습으로 봅니다(A-1형). 인쇄사양서 그림이 붙어 있으면 사양서 속 전개도를 찾아 디자인을 상자 겉면에 입힘 · 못 찾으면 모서리를 끌어 맞춤(기기에 기억) · 보기만 하는 기능이라 저장 자료는 그대로.','v2.6.7: 🔀 매출 이관 — 매출원장의 [🔀 매출 이관]에서 납품한 거래처(A)의 출고를 체크해 매출(세금계산서·미수금)만 다른 거래처(B)로 넘깁니다. 수주·출고·재고·손익분석은 A 그대로 · 매출원장·세금계산서 준비·월 거래명세서·수금관리·거래처 원장은 B로 · 출고를 고치면 금액이 따라오고 취소하면 이관도 없어짐 · 같은 창에서 [이관 취소] · 마감한 달은 잠김 · 이미 받은 수금은 옮기지 않음.','v2.6.11: 🚚 발주서 납품처 — 발주서의 비고 칸이 「납품처」 칸이 되어 납품처 이름·주소·담당·연락처가 찍힙니다(발주 줄의 비고는 그 아래). 제품 등록·수정 창에 「납품처」 칸이 생겨 제품마다 납품처를 정해 둘 수 있고, 비워 두면 거래처 기본 주소가 찍힙니다. 치수 칸의 날개는 132+295+132=559 처럼 절단폭까지 함께 나옵니다.','v2.6.10: 📐 골판지 제품의 형태 — 제품 등록 창 품명 아래에서 형태(A-1형·A-5형·외날개·패드(PAD) …)를 고릅니다. 패드는 장×폭만 넣으면 전장=장·재단=폭으로 계산되고, 발주서에는 치수가 장×폭 (PAD)로 찍힙니다. A-5형·외날개도 그 형태의 재단식으로 계산합니다.','v2.6.9: 🚛 운반비 청구 — 출고 창·출고 수정 창의 운반비 옆 「거래처에 청구」를 체크하면 적은 운반비(낸 용차비)가 그 금액 그대로(부가세 별도) 거래처 매출로 잡히고 그 출고의 거래명세표에 「운반비」 줄이 나옵니다. 매출원장의 [🚛 운반비 청구]에서는 한 달치를 모아 한 번에 청구·취소. 출고를 취소하면 청구도 금액에서 빠지고, 운반비·출고일을 고치면 청구도 따라갑니다.','v2.6.8: 🧩 품목 구분 — 제품 등록 창 맨 위에서 [📦 골판지] · [🎨 칼라박스] · [🧷 부자재]를 누르면 그 구분의 칸만 나옵니다. 골판지는 그대로(단위 칸만 연결 자산 옆으로) · 칼라박스는 형태 · 1매 개수 · 공정 일곱 가지(원지·원단·인쇄·코팅·합지·톰슨·접착 — 체크한 공정만)의 사양을 적고, 매입처 한 곳으로 발주해 발주서에 공정별 사양이 찍힘 · 부자재는 예전의 공용 품목에 종류·규격을 더한 것 · 제품마스터 목록을 구분으로 걸러 봄 · 예전 판을 띄운 기기는 칼라박스를 골판지 칸으로 보여 주니 PC·폰 모두 올린 뒤에 등록.'];
 // 도움말 버튼이 부르는 동작 (버튼에는 키만 — 이름·자료는 넣지 않음)
 function _hCan(act){ try{ return typeof canDo==='function'?canDo(act)!==false:true; }catch(e){ return true; } }
 function _hNoEdit(){ try{ showInfoToast('🔒 보기 전용 권한이라 입력 창을 열 수 없습니다.','#B71C1C'); }catch(e){} }
